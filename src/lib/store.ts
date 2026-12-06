@@ -202,7 +202,7 @@ export function addPilotLead(lead: Omit<PilotLead, "id" | "createdAt">): PilotLe
     ...lead,
     stage: lead.stage || "new",
     source: lead.source || "pitch_page",
-    id: `lead-${Date.now()}`,
+    id: `lead-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     createdAt: new Date().toISOString(),
   };
   db.pilotLeads = [created, ...db.pilotLeads];

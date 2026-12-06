@@ -47,12 +47,39 @@ function buildStarterLeads(): PilotLead[] {
   ];
 }
 
+let leadSeq = 0;
+
+function generateUniqueLeadId(): string {
+  leadSeq += 1;
+  return `lead-${Date.now()}-${leadSeq}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function ensureUniqueLeadIds(list: PilotLead[]): { leads: PilotLead[]; repaired: boolean } {
+  const seen = new Set<string>();
+  let repaired = false;
+  const fixed = list.map((item) => {
+    if (!item.id || seen.has(item.id)) {
+      repaired = true;
+      const freshId = generateUniqueLeadId();
+      seen.add(freshId);
+      return { ...item, id: freshId };
+    }
+    seen.add(item.id);
+    return item;
+  });
+  return { leads: fixed, repaired };
+}
+
 export function getLocalLeads(): PilotLead[] {
   try {
     const raw = localStorage.getItem(LEADS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PilotLead[];
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        const { leads, repaired } = ensureUniqueLeadIds(parsed);
+        if (repaired) saveLocalLeads(leads);
+        return leads;
+      }
     }
   } catch {
     // ignore
@@ -103,7 +130,7 @@ export interface CreateLeadInput {
 
 export async function createLeadClient(input: CreateLeadInput): Promise<PilotLead> {
   const newLead: PilotLead = {
-    id: `lead-${Date.now()}`,
+    id: generateUniqueLeadId(),
     createdAt: new Date().toISOString(),
     industry: input.industry,
     locale: input.locale,
