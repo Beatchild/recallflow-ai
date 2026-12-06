@@ -6,6 +6,7 @@ import {
   Copy,
   Database,
   FileText,
+  Globe,
   Link2,
   Plus,
   Printer,
@@ -16,6 +17,7 @@ import {
   buildShareablePitchUrl,
   FounderDeliveryConfig,
   getFounderConfig,
+  REAL_GLOBAL_PROSPECTS,
   REAL_TBILISI_PROSPECTS,
   saveFounderConfig,
 } from "@/lib/founder-config";
@@ -101,7 +103,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
     webhookUrl: "",
   });
   const [copiedLink, setCopiedLink] = useState(false);
-  const [seedingTbilisi, setSeedingTbilisi] = useState(false);
+  const [seedingPack, setSeedingPack] = useState<"tbilisi" | "global" | null>(null);
 
   useEffect(() => {
     setFounderCfg(getFounderConfig());
@@ -140,18 +142,19 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
     setTimeout(() => setCopiedLink(false), 2200);
   };
 
-  const handleSeedRealTbilisi = async () => {
-    setSeedingTbilisi(true);
+  const handleSeedPack = async (pack: "tbilisi" | "global") => {
+    setSeedingPack(pack);
     try {
+      const source = pack === "tbilisi" ? REAL_TBILISI_PROSPECTS : REAL_GLOBAL_PROSPECTS;
       const existingNames = new Set(leads.map((l) => l.clinicName.toLowerCase()));
-      for (const item of REAL_TBILISI_PROSPECTS) {
+      for (const item of source) {
         if (!existingNames.has(item.clinicName.toLowerCase())) {
           await createLeadClient(item);
         }
       }
       await loadLeads();
     } finally {
-      setSeedingTbilisi(false);
+      setSeedingPack(null);
     }
   };
 
@@ -244,21 +247,38 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
               : "Captures live /pitch pilot requests alongside your outbound target list — with 1-click cold scripts and printable pilot agreements."}
           </p>
         </div>
-        <button
-          type="button"
-          disabled={seedingTbilisi}
-          onClick={() => void handleSeedRealTbilisi()}
-          className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
-        >
-          <Database className="h-3.5 w-3.5 text-emerald-400" />
-          {seedingTbilisi
-            ? locale === "ka"
-              ? "იტვირთება..."
-              : "Loading..."
-            : locale === "ka"
-            ? "+12 რეალური თბილისის კომპანია"
-            : "+12 Real Tbilisi Targets"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={seedingPack !== null}
+            onClick={() => void handleSeedPack("tbilisi")}
+            className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
+          >
+            <Database className="h-3.5 w-3.5 text-emerald-400" />
+            {seedingPack === "tbilisi"
+              ? locale === "ka"
+                ? "იტვირთება..."
+                : "Loading..."
+              : locale === "ka"
+              ? "+12 თბილისი (₾)"
+              : "+12 Tbilisi (₾)"}
+          </button>
+          <button
+            type="button"
+            disabled={seedingPack !== null}
+            onClick={() => void handleSeedPack("global")}
+            className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
+          >
+            <Globe className="h-3.5 w-3.5 text-emerald-400" />
+            {seedingPack === "global"
+              ? locale === "ka"
+                ? "იტვირთება..."
+                : "Loading..."
+              : locale === "ka"
+              ? "+12 ლონდონი / დუბაი ($)"
+              : "+12 UK / UAE ($)"}
+          </button>
+        </div>
       </div>
 
       {/* Shareable Pitch Link & Direct Lead Delivery Config */}
