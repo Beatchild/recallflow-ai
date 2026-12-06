@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { readDatabase, resetDatabase, saveLocaleWorkspace } from "@/lib/store";
-import { AuditLogEntry, ClinicProfile, Locale, TreatmentPlan } from "@/lib/types";
+import { readDatabase, resetDatabase, saveWorkspaceSlice } from "@/lib/store";
+import type { AuditLogEntry, ClinicProfile, Industry, Locale, TreatmentPlan } from "@/lib/types";
 
 export async function GET() {
   const db = readDatabase();
@@ -10,6 +10,7 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     const body = (await request.json()) as {
+      industry?: Industry;
       locale: Locale;
       clinic?: ClinicProfile;
       plans?: TreatmentPlan[];
@@ -19,8 +20,10 @@ export async function PATCH(request: Request) {
     if (body.locale !== "ka" && body.locale !== "en") {
       return NextResponse.json({ error: "Invalid locale" }, { status: 400 });
     }
+    const industry: Industry =
+      body.industry === "auto" || body.industry === "realestate" ? body.industry : "clinic";
 
-    const updated = saveLocaleWorkspace(body.locale, {
+    const updated = saveWorkspaceSlice(industry, body.locale, {
       clinic: body.clinic,
       plans: body.plans,
       auditLog: body.auditLog,

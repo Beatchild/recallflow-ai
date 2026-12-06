@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { addPilotLead, readDatabase } from "@/lib/store";
-import { Locale } from "@/lib/types";
+import type { Industry, Locale } from "@/lib/types";
 
 export async function GET() {
   const db = readDatabase();
@@ -10,6 +10,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
+      industry?: Industry;
       locale: Locale;
       clinicName: string;
       contactName: string;
@@ -22,7 +23,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing required lead fields" }, { status: 400 });
     }
 
+    const industry: Industry =
+      body.industry === "auto" || body.industry === "realestate" ? body.industry : "clinic";
+
     const lead = addPilotLead({
+      industry,
       locale: body.locale === "en" ? "en" : "ka",
       clinicName: body.clinicName.trim(),
       contactName: body.contactName.trim(),

@@ -1,5 +1,9 @@
 export type Locale = "ka" | "en";
 
+export type Industry = "clinic" | "auto" | "realestate";
+
+export type WorkspaceKey = `${Industry}_${Locale}`;
+
 export type PatientStatus =
   | "pending"
   | "needs_approval"
@@ -54,7 +58,7 @@ export interface TreatmentPlan {
   patientName: string;
   phone: string;
   procedure: string;
-  category: "implant" | "veneers" | "ortho" | "crown" | "aesthetic";
+  category: string;
   planValue: number;
   daysSinceConsult: number;
   doctorName: string;
@@ -94,6 +98,7 @@ export interface ClinicProfile {
 export interface PilotLead {
   id: string;
   createdAt: string;
+  industry: Industry;
   locale: Locale;
   clinicName: string;
   contactName: string;
@@ -103,9 +108,14 @@ export interface PilotLead {
 }
 
 export interface WorkspaceDatabase {
-  clinics: Record<Locale, ClinicProfile>;
-  plans: Record<Locale, TreatmentPlan[]>;
-  auditLogs: Record<Locale, AuditLogEntry[]>;
+  workspaces: Record<
+    WorkspaceKey,
+    {
+      clinic: ClinicProfile;
+      plans: TreatmentPlan[];
+      auditLogs: AuditLogEntry[];
+    }
+  >;
   pilotLeads: PilotLead[];
   updatedAt: string;
 }

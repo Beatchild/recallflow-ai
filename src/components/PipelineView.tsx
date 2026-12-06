@@ -13,9 +13,11 @@ import {
 } from "lucide-react";
 import { getSampleCsvContent, parseCsvTreatmentPlans } from "@/lib/csv";
 import { COPY } from "@/lib/i18n";
-import { ClinicProfile, Locale, ObjectionType, PatientStatus, TreatmentPlan } from "@/lib/types";
+import { INDUSTRY_META } from "@/lib/industries";
+import type { ClinicProfile, Industry, Locale, ObjectionType, PatientStatus, TreatmentPlan } from "@/lib/types";
 
 interface PipelineViewProps {
+  industry: Industry;
   locale: Locale;
   clinic: ClinicProfile;
   plans: TreatmentPlan[];
@@ -36,6 +38,7 @@ const STATUS_BADGE: Record<PatientStatus, string> = {
 };
 
 export function PipelineView({
+  industry,
   locale,
   clinic,
   plans,
@@ -45,18 +48,18 @@ export function PipelineView({
   onOpenApproval,
 }: PipelineViewProps) {
   const t = COPY[locale];
+  const meta = INDUSTRY_META[industry];
   const fileRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // Manual add form state
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState(locale === "ka" ? "+995 5" : "+44 7700 ");
   const [newProc, setNewProc] = useState("");
-  const [newCategory, setNewCategory] = useState<TreatmentPlan["category"]>("implant");
-  const [newAmount, setNewAmount] = useState("4500");
+  const [newCategory, setNewCategory] = useState<string>(meta.categories[0].key);
+  const [newAmount, setNewAmount] = useState(industry === "realestate" ? "24000" : "4200");
   const [newDays, setNewDays] = useState("14");
   const [newDoctor, setNewDoctor] = useState(clinic.doctors[0] || "");
   const [newObjection, setNewObjection] = useState<ObjectionType>("price");
@@ -67,15 +70,15 @@ export function PipelineView({
     const reader = new FileReader();
     reader.onload = (ev) => {
       const text = String(ev.target?.result || "");
-      const parsed = parseCsvTreatmentPlans(text, locale, clinic.doctors[0] || "Doctor");
+      const parsed = parseCsvTreatmentPlans(text, locale, clinic.doctors[0] || "Specialist", industry);
       if (parsed.length > 0) {
         onImportPlans(parsed);
         setImportNotice(
           locale === "ka"
-            ? `წარმატებით აიტვირთა ${parsed.length} დაუსრულებელი გეგმა (${clinic.currency}${parsed
+            ? `წარმატებით აიტვირთა ${parsed.length} ჩანაწერი (${clinic.currency}${parsed
                 .reduce((s, p) => s + p.planValue, 0)
                 .toLocaleString()})`
-            : `Imported ${parsed.length} unscheduled treatment plans (${clinic.currency}${parsed
+            : `Imported ${parsed.length} dormant records (${clinic.currency}${parsed
                 .reduce((s, p) => s + p.planValue, 0)
                 .toLocaleString()})`
         );
@@ -86,27 +89,27 @@ export function PipelineView({
   };
 
   const handleDemoBatchImport = () => {
-    const csv = getSampleCsvContent(locale);
-    const parsed = parseCsvTreatmentPlans(csv, locale, clinic.doctors[0] || "Doctor");
+    const csv = getSampleCsvContent(locale, industry);
+    const parsed = parseCsvTreatmentPlans(csv, locale, clinic.doctors[0] || "Specialist", industry);
     onImportPlans(parsed);
     setImportNotice(
       locale === "ka"
-        ? `სატესტო ბაზიდან დაემატა ${parsed.length} პაციენტი (${clinic.currency}${parsed
+        ? `სატესტო ბაზიდან დაემატა ${parsed.length} ჩანაწერი (${clinic.currency}${parsed
             .reduce((s, p) => s + p.planValue, 0)
             .toLocaleString()})`
-        : `Loaded ${parsed.length} sample plans (${clinic.currency}${parsed
+        : `Loaded ${parsed.length} sample rows (${clinic.currency}${parsed
             .reduce((s, p) => s + p.planValue, 0)
             .toLocaleString()})`
     );
   };
 
   const handleDownloadTemplate = () => {
-    const csv = "\uFEFF" + getSampleCsvContent(locale);
+    const csv = "\uFEFF" + getSampleCsvContent(locale, industry);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = locale === "ka" ? "recallflow_clinic_template_ka.csv" : "recallflow_clinic_template_en.csv";
+    a.download = `recallflow_${industry}_template_${locale}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -119,10 +122,10 @@ export function PipelineView({
       patientName: newName.trim(),
       phone: newPhone.trim() || (locale === "ka" ? "+995 599 00 00 00" : "+44 7700 900000"),
       procedure: newProc.trim(),
-      category: newCategory,
+      category: newCategory || meta.categories[0].key,
       planValue: Math.max(100, parseInt(newAmount, 10) || 2500),
       daysSinceConsult: Math.max(1, parseInt(newDays, 10) || 14),
-      doctorName: newDoctor || clinic.doctors[0] || "Doctor",
+      doctorName: newDoctor || clinic.doctors[0] || "Specialist",
       status: "pending",
       predictedObjection: newObjection,
       sequenceStep: 0,
@@ -157,13 +160,13 @@ export function PipelineView({
             <div>
               <h3 className="text-base font-bold text-slate-900">
                 {locale === "ka"
-                  ? "ატვირთე კლინიკის „გაჩერებული“ გეგმების ბაზა (Zero Migration)"
-                  : "Import Dormant Treatment Plans (Zero EHR Migration)"}
+                  ? `ატვირთე ${meta.badgeKa}-ის გაჩერებული ბაზა (Zero Migration)`
+                  : `Import Dormant ${meta.badgeEn} Pipeline (Zero Migration)`}
               </h3>
               <p className="text-xs text-slate-500">
                 {locale === "ka"
-                  ? "ატვირთე CSV/Excel ექსპორტი ან დაამატე პაციენტი ხელით — AI ავტომატურად აარჩევს 3-ნაბიჯიან კამპანიას."
-                  : "Upload a CSV from Open Dental, Dentrix, Cliniko, or add a single patient right after consultation."}
+                  ? "ატვირთე CSV/Excel ექსპორტი ან დაამატე ჩანაწერი ხელით — AI ავტომატურად აარჩევს 3-ნაბიჯიან კამპანიას."
+                  : "Upload a CSV from your existing CRM/software or add a lead manually — AI handles 3-step recovery."}
               </p>
             </div>
           </div>
@@ -177,11 +180,15 @@ export function PipelineView({
               className="hidden"
             />
             <button
-              onClick={() => setShowAddModal(true)}
+              onClick={() => {
+                setNewCategory(meta.categories[0].key);
+                setNewDoctor(clinic.doctors[0] || "");
+                setShowAddModal(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
-              {t.actions.addManual}
+              {locale === "ka" ? `+ ${meta.entitySingularKa}` : `+ Add ${meta.entitySingularEn}`}
             </button>
             <button
               onClick={handleDownloadTemplate}
@@ -195,7 +202,7 @@ export function PipelineView({
               className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100 cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              {locale === "ka" ? "+4 დემო პაციენტის იმპორტი" : "Load +4 Demo CSV Rows"}
+              {locale === "ka" ? "+4 დემო ჩანაწერი" : "Load +4 Demo Rows"}
             </button>
             <button
               onClick={() => fileRef.current?.click()}
@@ -221,7 +228,7 @@ export function PipelineView({
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={locale === "ka" ? "ძებნა პაციენტით, პროცედურით..." : "Search patient, procedure, doctor..."}
+            placeholder={locale === "ka" ? "ძებნა სახელით, შეთავაზებით..." : "Search name, item, specialist..."}
             className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 outline-none focus:border-teal-500"
           />
         </div>
@@ -254,8 +261,8 @@ export function PipelineView({
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-4 py-3">{locale === "ka" ? "პაციენტი" : "Patient"}</th>
-                <th className="px-4 py-3">{locale === "ka" ? "დაუსრულებელი გეგმა" : "Unscheduled Plan"}</th>
+                <th className="px-4 py-3">{locale === "ka" ? meta.entitySingularKa : meta.entitySingularEn}</th>
+                <th className="px-4 py-3">{locale === "ka" ? meta.planLabelKa : meta.planLabelEn}</th>
                 <th className="px-4 py-3">{locale === "ka" ? "თანხა" : "Value"}</th>
                 <th className="px-4 py-3">{locale === "ka" ? "კამპანიის ეტაპი" : "Cadence Step"}</th>
                 <th className="px-4 py-3">{locale === "ka" ? "სტატუსი" : "Status"}</th>
@@ -275,7 +282,7 @@ export function PipelineView({
                       {plan.doctorName} •{" "}
                       {locale === "ka"
                         ? `${plan.daysSinceConsult} დღის წინ`
-                        : `${plan.daysSinceConsult}d since consult`}
+                        : `${plan.daysSinceConsult}d elapsed`}
                     </div>
                   </td>
                   <td className="px-4 py-3.5 font-bold text-slate-900">
@@ -366,15 +373,15 @@ export function PipelineView({
         </div>
       </div>
 
-      {/* Manual Add Patient Modal */}
+      {/* Manual Add Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
                 {locale === "ka"
-                  ? "ახალი დაუსრულებელი გეგმის დამატება"
-                  : "Add Unscheduled Treatment Plan"}
+                  ? `ახალი ჩანაწერის დამატება (${meta.badgeKa})`
+                  : `Add Dormant ${meta.entitySingularEn} (${meta.badgeEn})`}
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -388,13 +395,12 @@ export function PipelineView({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? "პაციენტის სახელი *" : "Patient Name *"}
+                    {locale === "ka" ? `${meta.entitySingularKa} *` : `${meta.entitySingularEn} Name *`}
                   </label>
                   <input
                     required
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    placeholder={locale === "ka" ? "მაგ. ნიკა ქავთარაძე" : "e.g. Sarah Mitchell"}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
                   />
                 </div>
@@ -413,17 +419,12 @@ export function PipelineView({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  {locale === "ka" ? "შეთავაზებული პროცედურა *" : "Proposed Treatment *"}
+                  {locale === "ka" ? `${meta.planLabelKa} *` : `${meta.planLabelEn} *`}
                 </label>
                 <input
                   required
                   value={newProc}
                   onChange={(e) => setNewProc(e.target.value)}
-                  placeholder={
-                    locale === "ka"
-                      ? "მაგ. იმპლანტაცია + ცირკონის გვირგვინი"
-                      : "e.g. Single Dental Implant + Crown"
-                  }
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
                 />
               </div>
@@ -459,14 +460,14 @@ export function PipelineView({
                   </label>
                   <select
                     value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as TreatmentPlan["category"])}
+                    onChange={(e) => setNewCategory(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500"
                   >
-                    <option value="implant">{locale === "ka" ? "იმპლანტაცია" : "Implant"}</option>
-                    <option value="veneers">{locale === "ka" ? "ვინირები" : "Veneers"}</option>
-                    <option value="ortho">{locale === "ka" ? "ორთოდონტია" : "Ortho"}</option>
-                    <option value="crown">{locale === "ka" ? "გვირგვინი" : "Crown"}</option>
-                    <option value="aesthetic">{locale === "ka" ? "ესთეტიკა" : "Aesthetic"}</option>
+                    {meta.categories.map((cat) => (
+                      <option key={cat.key} value={cat.key}>
+                        {locale === "ka" ? cat.labelKa : cat.labelEn}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -474,7 +475,7 @@ export function PipelineView({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? "მკურნალი ექიმი" : "Doctor"}
+                    {locale === "ka" ? meta.providerLabelKa : meta.providerLabelEn}
                   </label>
                   <select
                     value={newDoctor}

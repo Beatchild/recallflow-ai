@@ -3,9 +3,11 @@
 import React, { useState } from "react";
 import { Check, CheckCheck, ShieldCheck, Sparkles, X } from "lucide-react";
 import { COPY } from "@/lib/i18n";
-import { ClinicProfile, Locale, TreatmentPlan } from "@/lib/types";
+import { INDUSTRY_META } from "@/lib/industries";
+import type { ClinicProfile, Industry, Locale, TreatmentPlan } from "@/lib/types";
 
 interface ApprovalQueueViewProps {
+  industry: Industry;
   locale: Locale;
   clinic: ClinicProfile;
   plans: TreatmentPlan[];
@@ -16,6 +18,7 @@ interface ApprovalQueueViewProps {
 }
 
 export function ApprovalQueueView({
+  industry,
   locale,
   clinic,
   plans,
@@ -25,6 +28,7 @@ export function ApprovalQueueView({
   onToggleMode,
 }: ApprovalQueueViewProps) {
   const t = COPY[locale];
+  const meta = INDUSTRY_META[industry];
   const queue = plans.filter((p) => p.status === "needs_approval" && p.draftMessage);
   const [edits, setEdits] = useState<Record<string, string>>({});
 
@@ -43,7 +47,7 @@ export function ApprovalQueueView({
             <p className="mt-1 text-sm text-teal-950/80">
               {locale === "ka"
                 ? "AI არაფერს აგზავნის თქვენი დადასტურების გარეშე, სანამ 100%-ით არ დარწმუნდებით ხარისხში. შემდეგ შეგიძლიათ ჩართოთ ავტოპილოტი."
-                : "Nothing is sent to patients without your 1-click sign-off until you trust the tone 100%. Switch to Autopilot anytime."}
+                : "Nothing is sent without your 1-click sign-off until you trust the tone 100%. Switch to Autopilot anytime."}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1 rounded-xl border border-teal-200 bg-white p-1">
@@ -79,8 +83,8 @@ export function ApprovalQueueView({
           </h3>
           <p className="text-xs text-slate-500">
             {locale === "ka"
-              ? "თითოეული მესიჯი გავლილია სამედიცინო და ფასის გარდრეილებზე"
-              : "Every draft is pre-checked against clinical privacy & verified pricing guardrails"}
+              ? `თითოეული მესიჯი გავლილია ${meta.badgeKa}-ის უსაფრთხოების და ფასის გარდრეილებზე`
+              : `Every draft is pre-checked against ${meta.badgeEn} safety & verified pricing guardrails`}
           </p>
         </div>
         {queue.length > 0 && (
@@ -105,8 +109,8 @@ export function ApprovalQueueView({
           </h4>
           <p className="mt-1 text-xs text-slate-500">
             {locale === "ka"
-              ? "გადადით „დაუსრულებელ გეგმებში“ ახალი AI მესიჯების შესაქმნელად ან CSV-ის ასატვირთად."
-              : "Go to Unscheduled Plans to draft follow-ups for pending patients or import a CSV."}
+              ? "გადადით „გაჩერებულ ბაზაში“ ახალი AI მესიჯების შესაქმნელად ან CSV-ის ასატვირთად."
+              : "Go to Dormant Pipeline to draft follow-ups or import a CSV."}
           </p>
         </div>
       ) : (
@@ -141,13 +145,13 @@ export function ApprovalQueueView({
                     </p>
                   </div>
 
-                  {/* Guardrail Badges */}
+                  {/* Industry-Specific Guardrail Badges */}
                   <div className="flex flex-wrap gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                      ✓ {locale === "ka" ? "დიაგნოზი დაფარულია" : "No Diagnosis Exposed"}
+                      ✓ {locale === "ka" ? meta.guardrailBadge1Ka : meta.guardrailBadge1En}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-200">
-                      ✓ {locale === "ka" ? "ვერიფიცირებული ფასი" : "Verified Clinic Terms"}
+                      ✓ {locale === "ka" ? meta.guardrailBadge2Ka : meta.guardrailBadge2En}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
                       ✓ Opt-Out

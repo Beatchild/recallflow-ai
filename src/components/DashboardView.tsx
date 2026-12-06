@@ -15,9 +15,11 @@ import {
   Wallet,
 } from "lucide-react";
 import { COPY } from "@/lib/i18n";
-import { AuditLogEntry, ClinicProfile, Locale, TreatmentPlan } from "@/lib/types";
+import { INDUSTRY_META } from "@/lib/industries";
+import type { AuditLogEntry, ClinicProfile, Industry, Locale, TreatmentPlan } from "@/lib/types";
 
 interface DashboardViewProps {
+  industry: Industry;
   locale: Locale;
   clinic: ClinicProfile;
   plans: TreatmentPlan[];
@@ -26,6 +28,7 @@ interface DashboardViewProps {
 }
 
 export function DashboardView({
+  industry,
   locale,
   clinic,
   plans,
@@ -33,6 +36,7 @@ export function DashboardView({
   onNavigate,
 }: DashboardViewProps) {
   const t = COPY[locale];
+  const meta = INDUSTRY_META[industry];
   const cur = clinic.currency;
 
   const totalPipeline = plans.reduce((sum, p) => sum + p.planValue, 0);
@@ -48,29 +52,12 @@ export function DashboardView({
   const recoveryPct = totalPipeline > 0 ? Math.round((recoveredRevenue / totalPipeline) * 100) : 0;
   const replyRate = contactedCount > 0 ? Math.round((repliedOrBookedCount / contactedCount) * 100) : 0;
 
-  const monthlySubCost = locale === "ka" ? 650 : 499;
+  const monthlySubCost = locale === "ka" ? meta.monthlySubKa : meta.monthlySubEn;
   const roiMultiple = recoveredRevenue > 0 ? (recoveredRevenue / monthlySubCost).toFixed(1) : "0.0";
-
-  const categories: { key: TreatmentPlan["category"]; label: string }[] =
-    locale === "ka"
-      ? [
-          { key: "implant", label: "იმპლანტაცია" },
-          { key: "veneers", label: "კერამიკული ვინირები" },
-          { key: "ortho", label: "ორთოდონტია / ელაინერები" },
-          { key: "crown", label: "ცირკონის გვირგვინები" },
-          { key: "aesthetic", label: "ესთეტიკური პროცედურები" },
-        ]
-      : [
-          { key: "implant", label: "Dental Implants" },
-          { key: "veneers", label: "Porcelain Veneers" },
-          { key: "ortho", label: "Invisalign / Orthodontics" },
-          { key: "crown", label: "Crowns & Bridges" },
-          { key: "aesthetic", label: "Aesthetic Treatments" },
-        ];
 
   const funnelStages = [
     {
-      label: locale === "ka" ? "გაჩერებული გეგმები" : "Dormant Plans",
+      label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant Pipeline",
       count: plans.length,
       pct: 100,
       color: "bg-slate-700",
@@ -82,13 +69,13 @@ export function DashboardView({
       color: "bg-teal-600",
     },
     {
-      label: locale === "ka" ? "პაციენტმა უპასუხა" : "Engaged / Replied",
+      label: locale === "ka" ? "უპასუხა / დიალოგშია" : "Engaged / Replied",
       count: repliedOrBookedCount,
       pct: plans.length > 0 ? Math.round((repliedOrBookedCount / plans.length) * 100) : 0,
       color: "bg-emerald-500",
     },
     {
-      label: locale === "ka" ? "დაბრუნებული ვიზიტი" : "Booked Chairs",
+      label: locale === "ka" ? meta.bookedLabelKa : meta.bookedLabelEn,
       count: bookedPlans.length,
       pct: plans.length > 0 ? Math.round((bookedPlans.length / plans.length) * 100) : 0,
       color: "bg-emerald-700",
@@ -104,25 +91,25 @@ export function DashboardView({
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-teal-50 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" />
               {locale === "ka"
-                ? "ბოლო 30 დღის შედეგი • პირდაპირი ფულადი ატრიბუცია"
-                : "Last 30 Days Performance • Direct Revenue Attribution"}
+                ? `${meta.badgeKa} • ბოლო 30 დღის პირდაპირი ROI ატრიბუცია`
+                : `${meta.badgeEn} • Last 30 Days Direct Revenue Attribution`}
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
               {cur}
               {recoveredRevenue.toLocaleString()}{" "}
               <span className="text-base font-normal text-teal-100">
-                {locale === "ka" ? "დაბრუნებულია „მკვდარი“ ბაზიდან" : "recovered from dormant plans"}
+                {locale === "ka" ? "დაბრუნებულია „გაჩერებული“ ბაზიდან" : "recovered from dormant pipeline"}
               </span>
             </h2>
             <p className="mt-1 text-sm text-teal-100/90">
               {locale === "ka"
-                ? `${clinic.name} — პასუხის მაჩვენებელი ${replyRate}% • კლინიკის პლატფორმის ROI: ${roiMultiple}x`
-                : `${clinic.name} — ${replyRate}% patient reply rate • Estimated platform ROI: ${roiMultiple}x`}
+                ? `${clinic.name} — პასუხის მაჩვენებელი ${replyRate}% • პლატფორმის ROI: ${roiMultiple}x`
+                : `${clinic.name} — ${replyRate}% reply rate • Estimated platform ROI: ${roiMultiple}x`}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <a
-              href={`/api/export/roi-report?locale=${locale}`}
+              href={`/api/export/roi-report?industry=${industry}&locale=${locale}`}
               download
               className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25"
             >
@@ -165,7 +152,7 @@ export function DashboardView({
             {totalPipeline.toLocaleString()}
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            {plans.length} {t.kpi.pipelineSub}
+            {plans.length} {locale === "ka" ? meta.planLabelKa : meta.planLabelEn}
           </p>
         </div>
 
@@ -190,44 +177,48 @@ export function DashboardView({
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              {t.kpi.booked}
+              {locale === "ka" ? meta.bookedLabelKa : meta.bookedLabelEn}
             </span>
             <div className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <CalendarCheck2 className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 text-2xl font-bold text-slate-900">{bookedPlans.length}</div>
-          <p className="mt-1 text-xs text-slate-500">{t.kpi.bookedSub}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {locale === "ka" ? meta.bookedSubKa : meta.bookedSubEn}
+          </p>
         </div>
 
         <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-rose-700">
-              {t.kpi.escalations}
+              {locale === "ka" ? meta.escalationLabelKa : meta.escalationLabelEn}
             </span>
             <div className="rounded-lg bg-rose-100 p-2 text-rose-700">
               <ShieldCheck className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 text-2xl font-bold text-rose-900">{escalatedPlans.length}</div>
-          <p className="mt-1 text-xs text-rose-700/90">{t.kpi.escalationsSub}</p>
+          <p className="mt-1 text-xs text-rose-700/90">
+            {locale === "ka" ? meta.escalationSubKa : meta.escalationSubEn}
+          </p>
         </div>
       </div>
 
-      {/* Main Grid: Category Recovery Breakdown + Funnel + Priority Alerts */}
+      {/* Main Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          {/* Recovery Funnel */}
+          {/* Funnel */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  {locale === "ka" ? "პაციენტების დაბრუნების ფანელი" : "Patient Recovery Funnel"}
+                  {locale === "ka" ? "დაბრუნების ფანელი" : "Recovery Conversion Funnel"}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {locale === "ka"
-                    ? "გაჩერებული გეგმებიდან რეალურად დაჯავშნილ ვიზიტამდე"
-                    : "From dormant unscheduled plan to confirmed chair booking"}
+                    ? "გაჩერებული სიიდან რეალურად დაჯავშნილ შეხვედრამდე"
+                    : "From dormant inquiry to confirmed booking"}
                 </p>
               </div>
               <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
@@ -263,12 +254,12 @@ export function DashboardView({
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   {locale === "ka"
-                    ? "შემოსავლის აღდგენა პროცედურების მიხედვით"
-                    : "Revenue Recovery by Procedure Category"}
+                    ? "შემოსავლის აღდგენა კატეგორიების მიხედვით"
+                    : "Revenue Recovery by Category"}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {locale === "ka"
-                    ? "დაბრუნებული თანხა vs დაუსრულებელი პოტენციალი"
+                    ? "დაბრუნებული თანხა vs დარჩენილი პოტენციალი"
                     : "Booked value vs remaining dormant pipeline"}
                 </p>
               </div>
@@ -276,12 +267,12 @@ export function DashboardView({
                 onClick={() => onNavigate("pipeline")}
                 className="text-xs font-semibold text-teal-700 hover:text-teal-900 cursor-pointer"
               >
-                {locale === "ka" ? "ყველა გეგმა →" : "View all plans →"}
+                {locale === "ka" ? "ყველა ჩანაწერი →" : "View all →"}
               </button>
             </div>
 
             <div className="mt-5 space-y-4">
-              {categories.map((cat) => {
+              {meta.categories.map((cat) => {
                 const catPlans = plans.filter((p) => p.category === cat.key);
                 const catTotal = catPlans.reduce((s, p) => s + p.planValue, 0);
                 const catRecovered = catPlans
@@ -293,7 +284,7 @@ export function DashboardView({
                   <div key={cat.key}>
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium text-slate-700">
-                        {cat.label}{" "}
+                        {locale === "ka" ? cat.labelKa : cat.labelEn}{" "}
                         <span className="text-xs text-slate-400">({catPlans.length})</span>
                       </span>
                       <span className="font-semibold text-slate-900">
@@ -320,7 +311,7 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Right Column: Action Needed + Live Clinical Audit Log */}
+        {/* Right Column: Action Needed + Audit Log */}
         <div className="space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <h3 className="text-base font-bold text-slate-900">
@@ -328,8 +319,8 @@ export function DashboardView({
             </h3>
             <p className="text-xs text-slate-500">
               {locale === "ka"
-                ? "კლინიკური გარდრეილები და დასადასტურებელი მესიჯები"
-                : "Clinical guardrails & drafts waiting for sign-off"}
+                ? "უსაფრთხოების გარდრეილები და დასადასტურებელი მესიჯები"
+                : "Safety guardrails & drafts waiting for sign-off"}
             </p>
 
             <div className="mt-4 space-y-3">
@@ -342,7 +333,7 @@ export function DashboardView({
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700">
                       <AlertTriangle className="h-3.5 w-3.5" />
-                      {locale === "ka" ? "ექიმის ესკალაცია" : "Clinical Escalation"}
+                      {locale === "ka" ? meta.escalationLabelKa : meta.escalationLabelEn}
                     </span>
                     <span className="text-xs font-semibold text-rose-900">
                       {cur}
@@ -388,7 +379,6 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* Audit Log */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900">

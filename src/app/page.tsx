@@ -4,7 +4,9 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  Building2,
   Calculator,
+  Car,
   ClipboardCheck,
   FileSpreadsheet,
   Globe,
@@ -12,6 +14,7 @@ import {
   MessageSquareText,
   Settings,
   ShieldCheck,
+  Stethoscope,
 } from "lucide-react";
 import { ApprovalQueueView } from "@/components/ApprovalQueueView";
 import { DashboardView } from "@/components/DashboardView";
@@ -19,66 +22,91 @@ import { InboxSimulatorView } from "@/components/InboxSimulatorView";
 import { PipelineView } from "@/components/PipelineView";
 import { SettingsView } from "@/components/SettingsView";
 import { generateDraftForStep, ReplyEngineResult } from "@/lib/guardrail-engine";
-import { COPY, getInitialAuditLogs, getInitialClinic, getInitialPlans } from "@/lib/i18n";
-import { AuditLogEntry, ClinicProfile, Locale, TreatmentPlan, WorkspaceDatabase } from "@/lib/types";
+import { COPY } from "@/lib/i18n";
+import {
+  getIndustryAuditLogs,
+  getIndustryClinic,
+  getIndustryPlans,
+  INDUSTRY_META,
+  makeWorkspaceKey,
+} from "@/lib/industries";
+import type {
+  AuditLogEntry,
+  ClinicProfile,
+  Industry,
+  Locale,
+  TreatmentPlan,
+  WorkspaceDatabase,
+  WorkspaceKey,
+} from "@/lib/types";
 
 type TabKey = "dashboard" | "pipeline" | "approval" | "inbox" | "settings";
 
+function buildClientDefaultWorkspaces(): WorkspaceDatabase["workspaces"] {
+  const keys: WorkspaceKey[] = [
+    "clinic_ka",
+    "clinic_en",
+    "auto_ka",
+    "auto_en",
+    "realestate_ka",
+    "realestate_en",
+  ];
+  const map = {} as WorkspaceDatabase["workspaces"];
+  for (const k of keys) {
+    const [ind, loc] = k.split("_") as [Industry, Locale];
+    map[k] = {
+      clinic: getIndustryClinic(ind, loc),
+      plans: getIndustryPlans(ind, loc),
+      auditLogs: getIndustryAuditLogs(ind, loc),
+    };
+  }
+  return map;
+}
+
 export default function HomePage() {
+  const [industry, setIndustry] = useState<Industry>("clinic");
   const [locale, setLocale] = useState<Locale>("ka");
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [lastEngineLabel, setLastEngineLabel] = useState<string | null>(null);
-
-  const [clinicByLocale, setClinicByLocale] = useState<Record<Locale, ClinicProfile>>({
-    ka: getInitialClinic("ka"),
-    en: getInitialClinic("en"),
-  });
-  const [plansByLocale, setPlansByLocale] = useState<Record<Locale, TreatmentPlan[]>>({
-    ka: getInitialPlans("ka"),
-    en: getInitialPlans("en"),
-  });
-  const [logsByLocale, setLogsByLocale] = useState<Record<Locale, AuditLogEntry[]>>({
-    ka: getInitialAuditLogs("ka"),
-    en: getInitialAuditLogs("en"),
-  });
+  const [workspaces, setWorkspaces] = useState<WorkspaceDatabase["workspaces"]>(() =>
+    buildClientDefaultWorkspaces()
+  );
   const [toast, setToast] = useState<{ text: string; tone: "success" | "alert" } | null>(null);
 
-  // Hydrate from persistent server workspace DB (with localStorage fallback for serverless cold starts)
   useEffect(() => {
     try {
-      const localRaw = localStorage.getItem("recallflow_cache_v2");
+      const localRaw = localStorage.getItem("recallflow_cache_v3");
       if (localRaw) {
-        const cached = JSON.parse(localRaw) as Partial<WorkspaceDatabase>;
-        if (cached.clinics && cached.plans) {
-          setClinicByLocale(cached.clinics);
-          setPlansByLocale(cached.plans);
-          if (cached.auditLogs) setLogsByLocale(cached.auditLogs);
+        const parsed = JSON.parse(localRaw) as WorkspaceDatabase["workspaces"];
+        if (parsed?.clinic_ka && parsed?.auto_ka && parsed?.realestate_ka) {
+          setWorkspaces(parsed);
         }
       }
     } catch {
-      // ignore localStorage read errors
+      // ignore
     }
 
     fetch("/api/workspace")
       .then((res) => (res.ok ? res.json() : null))
       .then((db: WorkspaceDatabase | null) => {
-        if (db?.clinics && db?.plans) {
-          const hasLocal = Boolean(localStorage.getItem("recallflow_cache_v2"));
+        if (db?.workspaces?.clinic_ka) {
+          const hasLocal = Boolean(localStorage.getItem("recallflow_cache_v3"));
           if (!hasLocal) {
-            setClinicByLocale(db.clinics);
-            setPlansByLocale(db.plans);
-            if (db.auditLogs) setLogsByLocale(db.auditLogs);
+            setWorkspaces(db.workspaces);
           }
         }
       })
       .catch(() => {});
   }, []);
 
-  const clinic = clinicByLocale[locale];
-  const plans = plansByLocale[locale];
-  const auditLogs = logsByLocale[locale];
+  const currentKey = makeWorkspaceKey(industry, locale);
+  const currentSlice = workspaces[currentKey];
+  const clinic = currentSlice.clinic;
+  const plans = currentSlice.plans;
+  const auditLogs = currentSlice.auditLogs;
   const t = COPY[locale];
+  const meta = INDUSTRY_META[industry];
 
   const nowTime = () =>
     new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -88,36 +116,23 @@ export default function HomePage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const syncToServer = (payload: {
-    clinic?: ClinicProfile;
-    plans?: TreatmentPlan[];
-    auditLog?: AuditLogEntry;
-  }) => {
-    try {
-      const nextClinics = payload.clinic
-        ? { ...clinicByLocale, [locale]: payload.clinic }
-        : clinicByLocale;
-      const nextPlans = payload.plans
-        ? { ...plansByLocale, [locale]: payload.plans }
-        : plansByLocale;
-      const nextLogs = payload.auditLog
-        ? {
-            ...logsByLocale,
-            [locale]: [payload.auditLog, ...logsByLocale[locale]].slice(0, 50),
-          }
-        : logsByLocale;
-      localStorage.setItem(
-        "recallflow_cache_v2",
-        JSON.stringify({ clinics: nextClinics, plans: nextPlans, auditLogs: nextLogs })
-      );
-    } catch {
-      // ignore storage quota errors
+  const syncToServer = (
+    nextWorkspaces: WorkspaceDatabase["workspaces"],
+    payload: {
+      clinic?: ClinicProfile;
+      plans?: TreatmentPlan[];
+      auditLog?: AuditLogEntry;
     }
-
+  ) => {
+    try {
+      localStorage.setItem("recallflow_cache_v3", JSON.stringify(nextWorkspaces));
+    } catch {
+      // ignore
+    }
     fetch("/api/workspace", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ locale, ...payload }),
+      body: JSON.stringify({ industry, locale, ...payload }),
     }).catch(() => {});
   };
 
@@ -129,18 +144,21 @@ export default function HomePage() {
       ? { ...auditLog, id: `log-${Date.now()}`, timestamp: nowTime() }
       : undefined;
 
-    setPlansByLocale((prev) => {
-      const updatedList = updater(prev[locale]);
-      syncToServer({ plans: updatedList, auditLog: entry });
-      return { ...prev, [locale]: updatedList };
-    });
-
-    if (entry) {
-      setLogsByLocale((prev) => ({
+    setWorkspaces((prev) => {
+      const slice = prev[currentKey];
+      const updatedPlans = updater(slice.plans);
+      const updatedLogs = entry ? [entry, ...slice.auditLogs].slice(0, 50) : slice.auditLogs;
+      const next: WorkspaceDatabase["workspaces"] = {
         ...prev,
-        [locale]: [entry, ...prev[locale]].slice(0, 50),
-      }));
-    }
+        [currentKey]: {
+          ...slice,
+          plans: updatedPlans,
+          auditLogs: updatedLogs,
+        },
+      };
+      syncToServer(next, { plans: updatedPlans, auditLog: entry });
+      return next;
+    });
   };
 
   const updateClinic = (updated: ClinicProfile) => {
@@ -148,12 +166,23 @@ export default function HomePage() {
       id: `log-${Date.now()}`,
       timestamp: nowTime(),
       type: "settings",
-      title: locale === "ka" ? "კლინიკის გარდრეილები განახლდა" : "Clinic Guardrails Updated",
+      title: locale === "ka" ? "გარდრეილები განახლდა" : "Guardrails Updated",
       detail: `${updated.name} • ${updated.approvalMode}`,
     };
-    setClinicByLocale((prev) => ({ ...prev, [locale]: updated }));
-    setLogsByLocale((prev) => ({ ...prev, [locale]: [entry, ...prev[locale]].slice(0, 50) }));
-    syncToServer({ clinic: updated, auditLog: entry });
+
+    setWorkspaces((prev) => {
+      const slice = prev[currentKey];
+      const next: WorkspaceDatabase["workspaces"] = {
+        ...prev,
+        [currentKey]: {
+          ...slice,
+          clinic: updated,
+          auditLogs: [entry, ...slice.auditLogs].slice(0, 50),
+        },
+      };
+      syncToServer(next, { clinic: updated, auditLog: entry });
+      return next;
+    });
   };
 
   const dispatchWhatsAppSend = async (to: string, text: string) => {
@@ -179,23 +208,23 @@ export default function HomePage() {
       type: "imported",
       title:
         locale === "ka"
-          ? `დაემატა ${newPlans.length} დაუსრულებელი გეგმა`
-          : `Imported ${newPlans.length} Dormant Plan(s)`,
+          ? `დაემატა ${newPlans.length} ჩანაწერი`
+          : `Imported ${newPlans.length} Dormant Record(s)`,
       detail: `${clinic.currency}${totalVal.toLocaleString()} ${
-        locale === "ka" ? "ჯამური პოტენციალი" : "total pipeline added"
+        locale === "ka" ? "ჯამური პოტენციალი" : "pipeline added"
       }`,
     });
     showToast(
       locale === "ka"
-        ? `დაემატა ${newPlans.length} პაციენტი ბაზაში`
-        : `Imported ${newPlans.length} dormant plan(s)`
+        ? `დაემატა ${newPlans.length} ჩანაწერი ბაზაში`
+        : `Imported ${newPlans.length} record(s)`
     );
   };
 
   const handleGenerateDraft = (planId: string, stepNumber: 1 | 2 | 3 = 1) => {
     const target = plans.find((p) => p.id === planId);
     if (!target) return;
-    const draft = generateDraftForStep(target, clinic, locale, stepNumber);
+    const draft = generateDraftForStep(target, clinic, locale, stepNumber, industry);
 
     if (clinic.approvalMode === "autopilot") {
       void dispatchWhatsAppSend(target.phone, draft.text);
@@ -369,9 +398,7 @@ export default function HomePage() {
 
     updatePlans((prev) => prev.map((p) => (p.id === planId ? planWithPatientMsg : p)));
 
-    if (targetPlan.aiPaused) {
-      return;
-    }
+    if (targetPlan.aiPaused) return;
 
     const res = await fetch("/api/ai/reply", {
       method: "POST",
@@ -381,6 +408,7 @@ export default function HomePage() {
         plan: planWithPatientMsg,
         clinic,
         locale,
+        industry,
       }),
     });
 
@@ -392,7 +420,7 @@ export default function HomePage() {
       data.newStatus === "booked"
         ? {
             type: "booked",
-            title: locale === "ka" ? "ვიზიტი დაბრუნდა კალენდარში" : "Patient Re-Booked Chair",
+            title: locale === "ka" ? "ჯავშანი დაბრუნდა კალენდარში" : "Booking Confirmed",
             detail: `${targetPlan.patientName} — ${data.bookedSlot || clinic.availableSlots[0]}`,
             amountImpact: targetPlan.planValue,
           }
@@ -401,15 +429,15 @@ export default function HomePage() {
             type: "escalated",
             title:
               locale === "ka"
-                ? "სამედიცინო გარდრეილი გააქტიურდა"
-                : "Clinical Safety Guardrail Triggered",
+                ? `${meta.escalationLabelKa} გააქტიურდა`
+                : `${meta.escalationLabelEn} Triggered`,
             detail: data.escalationSummary || targetPlan.patientName,
           }
         : data.newStatus === "opted_out"
         ? {
             type: "opted_out",
-            title: locale === "ka" ? "პაციენტმა შეწყვიტა შეტყობინებები" : "Patient Opted Out",
-            detail: `${targetPlan.patientName} — ${locale === "ka" ? "მყისიერად გამოირთო" : "Immediately suppressed"}`,
+            title: locale === "ka" ? "შეტყობინებები შეწყდა (Opt-Out)" : "Opt-Out Processed",
+            detail: targetPlan.patientName,
           }
         : undefined;
 
@@ -444,15 +472,15 @@ export default function HomePage() {
     if (data.newStatus === "booked") {
       showToast(
         locale === "ka"
-          ? `🎉 ვიზიტი დაიჯავშნა! +${clinic.currency}${targetPlan.planValue.toLocaleString()} დაემატა დაბრუნებულ შემოსავალს`
-          : `🎉 Visit booked! +${clinic.currency}${targetPlan.planValue.toLocaleString()} added to Recovered Revenue`,
+          ? `🎉 დაიჯავშნა! +${clinic.currency}${targetPlan.planValue.toLocaleString()} დაემატა დაბრუნებულ შემოსავალს`
+          : `🎉 Booked! +${clinic.currency}${targetPlan.planValue.toLocaleString()} added to Recovered Revenue`,
         "success"
       );
     } else if (data.newStatus === "escalated") {
       showToast(
         locale === "ka"
-          ? `🚨 კლინიკური გარდრეილი: AI შეჩერდა და შეტყობინება გადაეცა ${targetPlan.doctorName}-ს`
-          : `🚨 Clinical Guardrail: AI paused & escalated to ${targetPlan.doctorName}`,
+          ? `🚨 გარდრეილი: AI შეჩერდა და გადაეცა ${targetPlan.doctorName}-ს`
+          : `🚨 Guardrail: AI paused & escalated to ${targetPlan.doctorName}`,
         "alert"
       );
     }
@@ -460,9 +488,7 @@ export default function HomePage() {
 
   const handleCoordinatorReply = (planId: string, text: string) => {
     const target = plans.find((p) => p.id === planId);
-    if (target) {
-      void dispatchWhatsAppSend(target.phone, text);
-    }
+    if (target) void dispatchWhatsAppSend(target.phone, text);
     updatePlans((prev) =>
       prev.map((p) =>
         p.id === planId
@@ -508,7 +534,7 @@ export default function HomePage() {
       target
         ? {
             type: "booked",
-            title: locale === "ka" ? "ვიზიტი დაბრუნდა კალენდარში" : "Patient Re-Booked Chair",
+            title: locale === "ka" ? "ჯავშანი დადასტურდა" : "Booking Confirmed",
             detail: `${target.patientName} — ${target.procedure}`,
             amountImpact: target.planValue,
           }
@@ -525,26 +551,33 @@ export default function HomePage() {
 
   const handleResetDemo = async () => {
     try {
-      localStorage.removeItem("recallflow_cache_v2");
+      localStorage.removeItem("recallflow_cache_v3");
     } catch {
       // ignore
     }
     const res = await fetch("/api/workspace", { method: "DELETE" });
     if (res.ok) {
       const fresh = (await res.json()) as WorkspaceDatabase;
-      setClinicByLocale(fresh.clinics);
-      setPlansByLocale(fresh.plans);
-      setLogsByLocale(fresh.auditLogs);
+      setWorkspaces(fresh.workspaces);
     } else {
-      setClinicByLocale({ ka: getInitialClinic("ka"), en: getInitialClinic("en") });
-      setPlansByLocale({ ka: getInitialPlans("ka"), en: getInitialPlans("en") });
-      setLogsByLocale({ ka: getInitialAuditLogs("ka"), en: getInitialAuditLogs("en") });
+      setWorkspaces(buildClientDefaultWorkspaces());
     }
     showToast(locale === "ka" ? "დემო მონაცემები განულდა" : "Demo workspace reset");
   };
 
   const approvalCount = plans.filter((p) => p.status === "needs_approval").length;
   const escalationCount = plans.filter((p) => p.status === "escalated").length;
+
+  const industryOptions: {
+    key: Industry;
+    labelKa: string;
+    labelEn: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { key: "clinic", labelKa: "მედიცინა", labelEn: "Medical", icon: Stethoscope },
+    { key: "auto", labelKa: "ავტო / EV", labelEn: "Auto / EV", icon: Car },
+    { key: "realestate", labelKa: "უძრავი ქონ.", labelEn: "Real Estate", icon: Building2 },
+  ];
 
   const navItems: {
     key: TabKey;
@@ -554,7 +587,11 @@ export default function HomePage() {
     badgeTone?: "amber" | "rose";
   }[] = [
     { key: "dashboard", label: t.nav.dashboard, icon: LayoutDashboard },
-    { key: "pipeline", label: t.nav.pipeline, icon: FileSpreadsheet },
+    {
+      key: "pipeline",
+      label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant Pipeline",
+      icon: FileSpreadsheet,
+    },
     {
       key: "approval",
       label: t.nav.approval,
@@ -569,14 +606,18 @@ export default function HomePage() {
       badge: escalationCount || undefined,
       badgeTone: "rose",
     },
-    { key: "settings", label: t.nav.settings, icon: Settings },
+    {
+      key: "settings",
+      label: locale === "ka" ? "გარდრეილები" : "Guardrails",
+      icon: Settings,
+    },
   ];
 
   return (
     <div className="flex min-h-screen bg-slate-50">
       {/* Sidebar */}
-      <aside className="hidden w-68 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-5">
+      <aside className="hidden w-72 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
             <Activity className="h-5 w-5" />
           </div>
@@ -584,7 +625,41 @@ export default function HomePage() {
             <div className="text-base font-extrabold tracking-tight text-slate-900">
               RecallFlow <span className="text-teal-700">AI</span>
             </div>
-            <div className="text-[11px] font-medium text-slate-500">{t.brandSubtitle}</div>
+            <div className="text-[11px] font-medium text-slate-500">
+              {locale === "ka" ? meta.brandSubtitleKa : meta.brandSubtitleEn}
+            </div>
+          </div>
+        </div>
+
+        {/* 3-Industry Switcher */}
+        <div className="border-b border-slate-100 px-3 py-3">
+          <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {locale === "ka" ? "ინდუსტრიის რეჟიმი (3-in-1)" : "Industry Vertical (3-in-1)"}
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            {industryOptions.map((opt) => {
+              const Icon = opt.icon;
+              const active = industry === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  data-testid={`industry-${opt.key}`}
+                  onClick={() => {
+                    setIndustry(opt.key);
+                    setSelectedPlanId(null);
+                    setLastEngineLabel(null);
+                  }}
+                  className={`flex flex-col items-center gap-1 rounded-lg px-1.5 py-2 text-[10px] font-bold transition cursor-pointer ${
+                    active
+                      ? "bg-teal-700 text-white shadow-xs"
+                      : "text-slate-600 hover:bg-white hover:text-slate-900"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="truncate">{locale === "ka" ? opt.labelKa : opt.labelEn}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -624,7 +699,7 @@ export default function HomePage() {
 
           <div className="pt-3">
             <Link
-              href={`/pitch?lang=${locale}`}
+              href={`/pitch?industry=${industry}&lang=${locale}`}
               className="flex w-full items-center gap-2.5 rounded-xl border border-dashed border-teal-300 bg-teal-50/50 px-3.5 py-2.5 text-xs font-bold text-teal-900 transition hover:bg-teal-100/70"
             >
               <Calculator className="h-4 w-4 text-teal-700" />
@@ -633,7 +708,7 @@ export default function HomePage() {
           </div>
         </nav>
 
-        {/* Bottom Clinic Mode & Locale Switcher */}
+        {/* Bottom Mode & Locale Switcher */}
         <div className="space-y-3 border-t border-slate-100 p-4">
           <div className="rounded-xl bg-slate-50 p-3">
             <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
@@ -677,20 +752,33 @@ export default function HomePage() {
         {/* Top Bar */}
         <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-5 py-3.5 backdrop-blur-md">
           <div>
-            <h1 className="text-base font-bold text-slate-900 sm:text-lg">{clinic.name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-bold text-slate-900 sm:text-lg">{clinic.name}</h1>
+              <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-800 ring-1 ring-teal-200">
+                {locale === "ka" ? meta.badgeKa : meta.badgeEn}
+              </span>
+            </div>
             <p className="text-xs text-slate-500">
-              {clinic.city} • {t.nav[activeTab]}
+              {clinic.city} • {navItems.find((i) => i.key === activeTab)?.label}
             </p>
           </div>
 
-          {/* Mobile Nav + Locale toggle */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <Link
-              href={`/pitch?lang=${locale}`}
-              className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-800"
+          {/* Mobile Industry & Locale Controls */}
+          <div className="flex items-center gap-1.5 lg:hidden">
+            <select
+              value={industry}
+              onChange={(e) => {
+                setIndustry(e.target.value as Industry);
+                setSelectedPlanId(null);
+              }}
+              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700"
             >
-              ROI
-            </Link>
+              {industryOptions.map((o) => (
+                <option key={o.key} value={o.key}>
+                  {locale === "ka" ? o.labelKa : o.labelEn}
+                </option>
+              ))}
+            </select>
             <button
               onClick={() => setLocale(locale === "ka" ? "en" : "ka")}
               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700"
@@ -701,11 +789,11 @@ export default function HomePage() {
 
           <div className="hidden items-center gap-2.5 sm:flex">
             <Link
-              href={`/pitch?lang=${locale}`}
+              href={`/pitch?industry=${industry}&lang=${locale}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <Calculator className="h-3.5 w-3.5 text-teal-700" />
-              {locale === "ka" ? "კლინიკის ROI კალკულატორი" : "Clinic ROI Calculator"}
+              {locale === "ka" ? "ROI კალკულატორი" : "ROI Calculator"}
             </Link>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -746,6 +834,7 @@ export default function HomePage() {
         <main className="mx-auto w-full max-w-7xl flex-1 p-5 sm:p-6">
           {activeTab === "dashboard" && (
             <DashboardView
+              industry={industry}
               locale={locale}
               clinic={clinic}
               plans={plans}
@@ -759,6 +848,8 @@ export default function HomePage() {
 
           {activeTab === "pipeline" && (
             <PipelineView
+              key={currentKey}
+              industry={industry}
               locale={locale}
               clinic={clinic}
               plans={plans}
@@ -774,6 +865,7 @@ export default function HomePage() {
 
           {activeTab === "approval" && (
             <ApprovalQueueView
+              industry={industry}
               locale={locale}
               clinic={clinic}
               plans={plans}
@@ -786,6 +878,7 @@ export default function HomePage() {
 
           {activeTab === "inbox" && (
             <InboxSimulatorView
+              industry={industry}
               locale={locale}
               clinic={clinic}
               plans={plans}
@@ -801,7 +894,8 @@ export default function HomePage() {
 
           {activeTab === "settings" && (
             <SettingsView
-              key={locale}
+              key={currentKey}
+              industry={industry}
               locale={locale}
               clinic={clinic}
               onSaveClinic={updateClinic}

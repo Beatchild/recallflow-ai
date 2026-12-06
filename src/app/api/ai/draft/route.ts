@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateDraftForStep } from "@/lib/guardrail-engine";
-import { ClinicProfile, Locale, TreatmentPlan } from "@/lib/types";
+import type { ClinicProfile, Industry, Locale, TreatmentPlan } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
@@ -8,6 +8,7 @@ export async function POST(request: Request) {
       plan: TreatmentPlan;
       clinic: ClinicProfile;
       locale: Locale;
+      industry?: Industry;
       stepNumber?: 1 | 2 | 3;
     };
 
@@ -15,8 +16,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing plan or clinic" }, { status: 400 });
     }
 
+    const industry: Industry =
+      body.industry === "auto" || body.industry === "realestate" ? body.industry : "clinic";
     const step = body.stepNumber === 2 || body.stepNumber === 3 ? body.stepNumber : 1;
-    const draft = generateDraftForStep(body.plan, body.clinic, body.locale || "ka", step);
+    const draft = generateDraftForStep(body.plan, body.clinic, body.locale || "ka", step, industry);
     return NextResponse.json({ draft });
   } catch (error) {
     console.error("AI draft error:", error);

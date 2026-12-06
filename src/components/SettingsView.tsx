@@ -13,9 +13,11 @@ import {
   X,
 } from "lucide-react";
 import { COPY } from "@/lib/i18n";
-import { ClinicProfile, Locale } from "@/lib/types";
+import { INDUSTRY_META } from "@/lib/industries";
+import type { ClinicProfile, Industry, Locale } from "@/lib/types";
 
 interface SettingsViewProps {
+  industry: Industry;
   locale: Locale;
   clinic: ClinicProfile;
   onSaveClinic: (updated: ClinicProfile) => void;
@@ -30,8 +32,15 @@ interface SystemStatus {
   webhookPath: string;
 }
 
-export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: SettingsViewProps) {
+export function SettingsView({
+  industry,
+  locale,
+  clinic,
+  onSaveClinic,
+  onResetDemo,
+}: SettingsViewProps) {
   const t = COPY[locale];
+  const meta = INDUSTRY_META[industry];
   const [form, setForm] = useState<ClinicProfile>(clinic);
   const [slotsText, setSlotsText] = useState(clinic.availableSlots.join(", "));
   const [newTopic, setNewTopic] = useState("");
@@ -87,7 +96,7 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
 
   return (
     <form onSubmit={handleSave} className="max-w-4xl space-y-6">
-      {/* Clinic Identity & Verified Terms */}
+      {/* Organization Identity & Verified Terms */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2.5">
           <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
@@ -96,13 +105,13 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
           <div>
             <h3 className="text-base font-bold text-slate-900">
               {locale === "ka"
-                ? "კლინიკის ვერიფიცირებული წესები (AI Knowledge & Price Lock)"
-                : "Verified Clinic Rules (AI Knowledge & Price Lock)"}
+                ? `${meta.badgeKa} — ვერიფიცირებული წესები (AI Knowledge & Price Lock)`
+                : `${meta.badgeEn} — Verified Rules (AI Knowledge & Price Lock)`}
             </h3>
             <p className="text-xs text-slate-500">
               {locale === "ka"
-                ? "AI იყენებს მხოლოდ აქ მითითებულ პირობებს — ფასდაკლებას ან სამედიცინო რჩევას არასდროს იგონებს."
-                : "AI strictly cites only the verified terms below — zero hallucinated discounts or clinical advice."}
+                ? "AI იყენებს მხოლოდ აქ მითითებულ პირობებს — ფასდაკლებას ან აკრძალულ დაპირებას არასდროს იგონებს."
+                : "AI strictly cites only verified terms below — zero unauthorized discounts or liability promises."}
             </p>
           </div>
         </div>
@@ -110,7 +119,7 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              {locale === "ka" ? "კლინიკის დასახელება" : "Clinic Name"}
+              {locale === "ka" ? "ორგანიზაციის დასახელება" : "Organization Name"}
             </label>
             <input
               value={form.name}
@@ -144,7 +153,7 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
             <label className="block text-xs font-semibold text-slate-700">
               {locale === "ka"
                 ? "თავისუფალი ფანჯრები ამ კვირაში (მძიმით)"
-                : "Open Chair Slots This Week (comma-separated)"}
+                : "Open Slots This Week (comma-separated)"}
             </label>
             <input
               value={slotsText}
@@ -168,10 +177,10 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
           </div>
         </div>
 
-        {/* Doctors List */}
+        {/* Specialists List */}
         <div className="mt-5 border-t border-slate-100 pt-4">
           <label className="block text-xs font-semibold text-slate-700">
-            {locale === "ka" ? "კლინიკის ექიმები" : "Clinic Providers / Doctors"}
+            {locale === "ka" ? `${meta.providerLabelKa}ები` : `${meta.providerLabelEn}s`}
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
             {form.doctors.map((doc) => (
@@ -194,7 +203,7 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
             <input
               value={newDoctor}
               onChange={(e) => setNewDoctor(e.target.value)}
-              placeholder={locale === "ka" ? "დაამატე ექიმი (მაგ. დრ. დავით აბაშიძე)" : "Add doctor (e.g. Dr. Alex Patel)"}
+              placeholder={locale === "ka" ? "დაამატე სპეციალისტი..." : "Add specialist..."}
               className="max-w-xs flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-500"
             />
             <button
@@ -230,18 +239,13 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
         </div>
       </div>
 
-      {/* Hard Medical Guardrails (Dynamic) */}
+      {/* Hard Guardrails */}
       <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-6">
         <h4 className="text-sm font-bold text-rose-900">
           {locale === "ka"
-            ? "მკაცრი აკრძალვები (ავტომატური ესკალაცია ექიმთან)"
-            : "Hard Clinical Guardrails (Mandatory Clinician Escalation)"}
+            ? `მკაცრი აკრძალვები (${meta.escalationLabelKa})`
+            : `Hard Domain Guardrails (${meta.escalationLabelEn})`}
         </h4>
-        <p className="mt-1 text-xs text-rose-800/80">
-          {locale === "ka"
-            ? "ამ თემებზე პაციენტის ნებისმიერი კითხვა მყისიერად აჩერებს AI-ს და უგზავნის შეტყობინებას კოორდინატორს:"
-            : "Any patient message touching these topics deterministically blocks AI advice and alerts the coordinator:"}
-        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {form.forbiddenTopics.map((topic) => (
             <span
@@ -263,11 +267,7 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
           <input
             value={newTopic}
             onChange={(e) => setNewTopic(e.target.value)}
-            placeholder={
-              locale === "ka"
-                ? "დაამატე აკრძალული თემა (მაგ. ორსულობის დროს რენტგენი)..."
-                : "Add forbidden topic (e.g. X-ray during pregnancy)..."
-            }
+            placeholder={locale === "ka" ? "დაამატე აკრძალული თემა..." : "Add forbidden topic..."}
             className="max-w-md flex-1 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-rose-400"
           />
           <button
@@ -281,7 +281,7 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
         </div>
       </div>
 
-      {/* Live Infrastructure & Integrations Hub */}
+      {/* Live Infrastructure */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <h4 className="text-sm font-bold text-slate-900">
           {locale === "ka" ? "ინტეგრაციები და სისტემის სტატუსი" : "Live Integrations & System Status"}
@@ -313,8 +313,8 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
                 : sysStatus?.openaiConfigured
                 ? "Live OpenAI GPT-4o-mini"
                 : locale === "ka"
-                ? "ჩაშენებული გარდრეილ ძრავა"
-                : "Built-In Deterministic Guardrails"}
+                ? "ჩაშენებული 3-ინდუსტრიის ძრავა"
+                : "Built-In 3-Industry Guardrails"}
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 p-3.5">
@@ -331,8 +331,8 @@ export function SettingsView({ locale, clinic, onSaveClinic, onResetDemo }: Sett
           <CheckCircle2 className="h-4 w-4" />
           <span>
             {locale === "ka"
-              ? "სერვერული ბაზა აქტიურია — ყველა ცვლილება და ჩატი ინახება სერვერზე."
-              : "Server-side persistence active — all plans, chats, and audit logs persist across sessions."}
+              ? "6 იზოლირებული სივრცე (3 ინდუსტრია × 2 ბაზარი) აქტიურია და ინახება სერვერზე."
+              : "6 isolated workspaces (3 industries × 2 markets) active with server persistence."}
           </span>
         </div>
       </div>

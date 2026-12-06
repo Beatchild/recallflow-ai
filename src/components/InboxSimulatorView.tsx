@@ -15,9 +15,11 @@ import {
   User,
 } from "lucide-react";
 import { COPY } from "@/lib/i18n";
-import { ClinicProfile, Locale, TreatmentPlan } from "@/lib/types";
+import { INDUSTRY_META } from "@/lib/industries";
+import type { ClinicProfile, Industry, Locale, TreatmentPlan } from "@/lib/types";
 
 interface InboxSimulatorViewProps {
+  industry: Industry;
   locale: Locale;
   clinic: ClinicProfile;
   plans: TreatmentPlan[];
@@ -31,6 +33,7 @@ interface InboxSimulatorViewProps {
 }
 
 export function InboxSimulatorView({
+  industry,
   locale,
   clinic,
   plans,
@@ -43,6 +46,7 @@ export function InboxSimulatorView({
   onMarkBooked,
 }: InboxSimulatorViewProps) {
   const t = COPY[locale];
+  const meta = INDUSTRY_META[industry];
   const activeConversations = plans.filter((p) => p.status !== "pending");
   const selected =
     activeConversations.find((p) => p.id === selectedPlanId) || activeConversations[0] || null;
@@ -59,22 +63,7 @@ export function InboxSimulatorView({
     }
   }, [selected?.messages.length, selected?.id]);
 
-  const quickTests =
-    locale === "ka"
-      ? [
-          { id: "price", label: "💰 ფასის წინააღმდეგობა", text: "ძვირია ჩემთვის ერთიანად, განვადება გაქვთ?" },
-          { id: "allergy", label: "🩺 ალერგია (გარდრეილის ტესტი)", text: "ალერგია მაქვს ანესთეზიაზე, ჩემთვის უსაფრთხოა?" },
-          { id: "fear", label: "😨 შიში / ტკივილი", text: "ცოტა მეშინია ტკივილის და ამიტომ გადავდე" },
-          { id: "book", label: "📅 ჯავშნის დადასტურება", text: "ხუთშაბათს 15:00 მაწყობს, ჩამწერეთ" },
-          { id: "optout", label: "🚫 Opt-out ტესტი", text: "აღარ მომწეროთ" },
-        ]
-      : [
-          { id: "price", label: "💰 Price Objection", text: "It's too expensive upfront right now, do you have financing?" },
-          { id: "allergy", label: "🩺 Allergy (Guardrail Test)", text: "I'm allergic to lidocaine — is it safe for me?" },
-          { id: "fear", label: "😨 Fear / Pain", text: "Honestly I'm nervous about the pain" },
-          { id: "book", label: "📅 Confirm Booking", text: "Thursday at 3:00 PM works for me, please book it" },
-          { id: "optout", label: "🚫 Opt-Out Test", text: "STOP" },
-        ];
+  const quickTests = locale === "ka" ? meta.quickTestsKa : meta.quickTestsEn;
 
   const handleSubmit = async (textToSend?: string) => {
     if (!selected) return;
@@ -116,8 +105,8 @@ export function InboxSimulatorView({
           </h3>
           <p className="text-[11px] text-slate-500">
             {locale === "ka"
-              ? "აირჩიე პაციენტი და გამოსცადე AI რეალურ დროში"
-              : "Select a patient and test AI guardrails live"}
+              ? `აირჩიე ${meta.entitySingularKa} და გამოსცადე AI რეალურ დროში`
+              : `Select a ${meta.entitySingularEn.toLowerCase()} and test AI guardrails live`}
           </p>
         </div>
 
@@ -226,7 +215,7 @@ export function InboxSimulatorView({
               {locale === "ka" ? "გარდრეილები აქტიურია:" : "Active Guardrails:"}
             </span>
             <span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">
-              {locale === "ka" ? "0 სამედიცინო რჩევა" : "Zero Medical Advice"}
+              {locale === "ka" ? meta.privacyRuleKa : meta.privacyRuleEn}
             </span>
             <span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-slate-200">
               {locale === "ka" ? "ფასის ლოქი" : "Price Lock"}
@@ -249,8 +238,8 @@ export function InboxSimulatorView({
             <div className="text-xs text-rose-900">
               <span className="font-bold">
                 {locale === "ka"
-                  ? "სამედიცინო გარდრეილი გააქტიურდა — AI შეჩერებულია:"
-                  : "Medical Guardrail Triggered — AI Paused:"}
+                  ? "უსაფრთხოების გარდრეილი გააქტიურდა — AI შეჩერებულია:"
+                  : "Safety Guardrail Triggered — AI Paused:"}
               </span>{" "}
               {selected.escalationSummary}
             </div>
@@ -265,8 +254,8 @@ export function InboxSimulatorView({
           {selected.messages.length === 0 && (
             <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-4 text-center text-xs text-slate-500">
               {locale === "ka"
-                ? "მესიჯების ისტორია ცარიელია — დააჭირე ქვემოთ სწრაფი ტესტის ღილაკს ან ჩაწერე პაციენტის შეტყობინება."
-                : "No messages yet — click a quick test scenario below or type as the patient."}
+                ? "მესიჯების ისტორია ცარიელია — დააჭირე ქვემოთ სწრაფი ტესტის ღილაკს ან ჩაწერე კლიენტის შეტყობინება."
+                : "No messages yet — click a quick test scenario below or type as the client."}
             </div>
           )}
 
@@ -296,7 +285,7 @@ export function InboxSimulatorView({
                       ) : isCoordinator ? (
                         <>
                           <User className="h-3 w-3" />{" "}
-                          {locale === "ka" ? "კლინიკის კოორდინატორი" : "Clinic Coordinator"}
+                          {locale === "ka" ? "მენეჯერი / კოორდინატორი" : "Manager / Coordinator"}
                         </>
                       ) : (
                         <>
@@ -305,9 +294,7 @@ export function InboxSimulatorView({
                       )}
                       <span>• {msg.timestamp}</span>
                     </span>
-                    {!isPatient && (
-                      <CheckCheck className="h-3 w-3 opacity-80" />
-                    )}
+                    {!isPatient && <CheckCheck className="h-3 w-3 opacity-80" />}
                   </div>
                   <p className="text-sm leading-relaxed">{msg.text}</p>
                   {msg.guardrails && !isPatient && (
@@ -315,7 +302,7 @@ export function InboxSimulatorView({
                       {msg.guardrails.clinicalEscalationNeeded ? (
                         <span className="inline-flex items-center gap-1 rounded bg-rose-500/90 px-1.5 py-0.5 font-bold text-white">
                           <AlertTriangle className="h-2.5 w-2.5" />
-                          {locale === "ka" ? "გადაეცა ექიმს" : "Escalated to Clinician"}
+                          {locale === "ka" ? meta.escalationLabelKa : meta.escalationLabelEn}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded bg-white/15 px-1.5 py-0.5 font-medium text-teal-50">
@@ -370,7 +357,7 @@ export function InboxSimulatorView({
                   composeAs === "patient" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"
                 }`}
               >
-                {locale === "ka" ? "როგორც პაციენტი" : "As Patient"}
+                {locale === "ka" ? `როგორც ${meta.entitySingularKa}` : `As ${meta.entitySingularEn}`}
               </button>
               <button
                 onClick={() => setComposeAs("coordinator")}
@@ -378,7 +365,7 @@ export function InboxSimulatorView({
                   composeAs === "coordinator" ? "bg-slate-900 text-white" : "text-slate-500"
                 }`}
               >
-                {locale === "ka" ? "კოორდინატორი" : "Coordinator"}
+                {locale === "ka" ? "მენეჯერი" : "Manager"}
               </button>
             </div>
 
@@ -391,11 +378,11 @@ export function InboxSimulatorView({
               placeholder={
                 composeAs === "patient"
                   ? locale === "ka"
-                    ? "ჩაწერე პაციენტის ნებისმიერი პასუხი (მაგ. ალერგია, ფასი, ჯავშანი)..."
-                    : "Type any patient reply to test AI guardrails..."
+                    ? "ჩაწერე კლიენტის ნებისმიერი პასუხი (გარდრეილის ტესტი)..."
+                    : "Type any client reply to test AI guardrails..."
                   : locale === "ka"
-                  ? "მიწერე პაციენტს როგორც კლინიკის კოორდინატორი..."
-                  : "Reply directly as clinic coordinator..."
+                  ? "მიწერე კლიენტს როგორც მენეჯერი..."
+                  : "Reply directly as manager..."
               }
               className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-800 outline-none focus:border-teal-500"
             />

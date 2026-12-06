@@ -7,7 +7,9 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
+  Building2,
   Calculator,
+  Car,
   CheckCircle2,
   ClipboardCheck,
   Globe,
@@ -15,20 +17,165 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Stethoscope,
 } from "lucide-react";
-import { Locale } from "@/lib/types";
+import { INDUSTRY_META } from "@/lib/industries";
+import type { Industry, Locale } from "@/lib/types";
+
+const PITCH_COPY: Record<
+  Industry,
+  {
+    ka: {
+      eyebrow: string;
+      headline: string;
+      subhead: string;
+      consultLabel: string;
+      valueLabel: string;
+      dropLabel: string;
+      defaultConsults: number;
+      defaultValue: number;
+      maxVal: number;
+      pillar1Title: string;
+      pillar1Desc: string;
+      placeholderOrg: string;
+    };
+    en: {
+      eyebrow: string;
+      headline: string;
+      subhead: string;
+      consultLabel: string;
+      valueLabel: string;
+      dropLabel: string;
+      defaultConsults: number;
+      defaultValue: number;
+      maxVal: number;
+      pillar1Title: string;
+      pillar1Desc: string;
+      placeholderOrg: string;
+    };
+  }
+> = {
+  clinic: {
+    ka: {
+      eyebrow: "სტომატოლოგიური & ესთეტიკური კლინიკებისთვის • საქართველო & გლობალური",
+      headline: "დააბრუნე „მოვიფიქრებ“ პაციენტები კლინიკის კალენდარში ავტომატურად",
+      subhead:
+        "ყოველ კლინიკას ბაზაში უდევს ათიათასობით ლარის დაუსრულებელი იმპლანტაციის, ვინირებისა და ორთოდონტიის გეგმა. RecallFlow AI უსაფრთხო სამედიცინო გარდრეილებით აბრუნებს მათ WhatsApp-ით.",
+      consultLabel: "მაღალჩეკიანი კონსულტაციები თვეში",
+      valueLabel: "საშუალო გეგმის ღირებულება",
+      dropLabel: "პაციენტები, ვინც ამბობს „მოვიფიქრებ“ (%)",
+      defaultConsults: 45,
+      defaultValue: 4200,
+      maxVal: 12000,
+      pillar1Title: "0 სამედიცინო ჰალუცინაცია",
+      pillar1Desc:
+        "ალერგიაზე, ანესთეზიაზე ან მედიკამენტზე AI მყისიერად ჩერდება და 1-წინადადებიან შეტყობინებას უგზავნის ექიმს.",
+      placeholderOrg: "მაგ. დენტალ სტუდიო თბილისი",
+    },
+    en: {
+      eyebrow: "For Private Dental & Aesthetic Clinics • UK, UAE, EU & Global",
+      headline: "Turn Dormant Treatment Plans Into Booked Chairs Automatically",
+      subhead:
+        "Every private clinic sits on $150k+ of unscheduled implants, veneers, and Invisalign plans. RecallFlow re-engages them via WhatsApp/SMS with strict medical guardrails — zero EHR migration.",
+      consultLabel: "High-ticket consultations per month",
+      valueLabel: "Average treatment plan value",
+      dropLabel: 'Patients who leave saying "I\'ll think about it" (%)',
+      defaultConsults: 45,
+      defaultValue: 4500,
+      maxVal: 12000,
+      pillar1Title: "Zero Medical Hallucinations",
+      pillar1Desc:
+        "Any question about allergies, anesthesia, pregnancy, or meds triggers a hard deterministic stop and instant clinician escalation.",
+      placeholderOrg: "e.g. Harley Street Smile Studio",
+    },
+  },
+  auto: {
+    ka: {
+      eyebrow: "ავტოსერვისების & EV ცენტრებისთვის • საქართველო & გლობალური",
+      headline: "დააბრუნე დაუდასტურებელი რემონტის შეფასებები ლიფტზე ავტომატურად",
+      subhead:
+        "მძღოლების 40%+ დიაგნოსტიკის შემდეგ ისმენს ფასს (EV ბატარეა, DSG, ძრავი) და მიდის „მოვიფიქრებ“-ით. RecallFlow AI ეტაპობრივი ვარიანტებითა და 0% განვადებით აბრუნებს მათ სერვისში.",
+      consultLabel: "დიაგნოსტიკები / შეფასებები თვეში",
+      valueLabel: "საშუალო რემონტის შეფასება",
+      dropLabel: "მძღოლები, ვინც რემონტს გადადებს (%)",
+      defaultConsults: 60,
+      defaultValue: 2600,
+      maxVal: 10000,
+      pillar1Title: "0 უსაფრთხოების DIY რისკი",
+      pillar1Desc:
+        "მუხრუჭზე, საჭეზე ან EV მაღალ ძაბვაზე კითხვისას AI მყისიერად ჩერდება და უფროს ოსტატს აფრთხილებს.",
+      placeholderOrg: "მაგ. ავტოპრო & EV სერვისი",
+    },
+    en: {
+      eyebrow: "For Auto Repair & EV Service Centers • UK, UAE, EU & Global",
+      headline: "Turn Unapproved Repair Estimates Into Booked Service Bays",
+      subhead:
+        "Over 40% of high-margin diagnostics (EV batteries, transmissions, timing kits) walk out the door unapproved. RecallFlow follows up with verified financing & parts tiers automatically.",
+      consultLabel: "Diagnostic estimates per month",
+      valueLabel: "Average declined estimate value",
+      dropLabel: "Estimates left unapproved (%)",
+      defaultConsults: 60,
+      defaultValue: 2800,
+      maxVal: 10000,
+      pillar1Title: "Zero Unsafe Driveability Advice",
+      pillar1Desc:
+        "Brake, steering, or high-voltage EV safety questions trigger a hard stop and instant escalation to your Master Technician.",
+      placeholderOrg: "e.g. Apex Auto & EV Service",
+    },
+  },
+  realestate: {
+    ka: {
+      eyebrow: "დეველოპერების & უძრავი ქონების სააგენტოებისთვის • საქართველო & გლობალური",
+      headline: "გააცოცხლე CRM-ში „გაციებული“ მყიდველები და დაჯავშნე ვიზიტები შოურუმში",
+      subhead:
+        "თქვენს ბაზაში უდევს ასობით ლიდი, ვინც 2–6 თვის წინ დაინტერესდა ბინით და გაჩერდა. RecallFlow AI განახლებული შიდა განვადების პირობით აბრუნებს მათ შეხვედრაზე — გაყიდვების გუნდის დატვირთვის გარეშე.",
+      consultLabel: "შემოსული კვალიფიციური ლიდები თვეში",
+      valueLabel: "საშუალო საკომისიო / შენატანი",
+      dropLabel: "ლიდები, ვინც გაჩერდა შეძენამდე (%)",
+      defaultConsults: 35,
+      defaultValue: 22000,
+      maxVal: 50000,
+      pillar1Title: "0 იურიდიული/იპოთეკის დაპირება",
+      pillar1Desc:
+        "საჯარო რეესტრზე, ყადაღაზე ან ბანკის იპოთეკის გარანტიაზე AI მყისიერად ჩერდება და უფროს ბროკერთან ამისამართებს.",
+      placeholderOrg: "მაგ. ვაკე პრემიუმ დეველოპმენტი",
+    },
+    en: {
+      eyebrow: "For Developers & Luxury Property Brokerages • Dubai, UK & Global",
+      headline: "Revive Dormant Property Leads Into Booked Private Viewings",
+      subhead:
+        "Hundreds of high-intent buyers go quiet after an initial tour or brochure request. RecallFlow re-engages your cold CRM pipeline via WhatsApp with verified payment plans and zero legal liability.",
+      consultLabel: "Qualified buyer inquiries per month",
+      valueLabel: "Average commission / booking deposit",
+      dropLabel: "Leads going quiet before closing (%)",
+      defaultConsults: 35,
+      defaultValue: 25000,
+      maxVal: 60000,
+      pillar1Title: "Zero Legal or Mortgage Promises",
+      pillar1Desc:
+        "Title deed, lien, Golden Visa, or mortgage approval questions trigger a hard stop and immediate Senior Broker escalation.",
+      placeholderOrg: "e.g. Dubai Marina Advisory",
+    },
+  },
+};
 
 function PitchPageContent() {
   const searchParams = useSearchParams();
   const initialLang: Locale = searchParams.get("lang") === "en" ? "en" : "ka";
+  const rawInd = searchParams.get("industry");
+  const initialInd: Industry =
+    rawInd === "auto" || rawInd === "realestate" ? rawInd : "clinic";
+
+  const [industry, setIndustry] = useState<Industry>(initialInd);
   const [locale, setLocale] = useState<Locale>(initialLang);
 
-  // Interactive ROI Calculator State
-  const [monthlyConsults, setMonthlyConsults] = useState(45);
-  const [avgPlanValue, setAvgPlanValue] = useState(initialLang === "ka" ? 4200 : 4500);
+  const pc = PITCH_COPY[industry][locale];
+  const meta = INDUSTRY_META[industry];
+
+  const [monthlyConsults, setMonthlyConsults] = useState(pc.defaultConsults);
+  const [avgPlanValue, setAvgPlanValue] = useState(pc.defaultValue);
   const [dropOffPct, setDropOffPct] = useState(50);
 
-  // Pilot Lead Capture Form
   const [clinicName, setClinicName] = useState("");
   const [contactName, setContactName] = useState("");
   const [phoneOrEmail, setPhoneOrEmail] = useState("");
@@ -38,14 +185,23 @@ function PitchPageContent() {
   const cur = locale === "ka" ? "₾" : "$";
   const monthlyDormantPlans = Math.round((monthlyConsults * dropOffPct) / 100);
   const monthlyDormantValue = monthlyDormantPlans * avgPlanValue;
-  const conservativeRecoveryMonthly = Math.round(monthlyDormantValue * 0.22);
+  const conservativeRecoveryMonthly = Math.round(monthlyDormantValue * 0.2);
   const annualDormantValue = monthlyDormantValue * 12;
-  const subCost = locale === "ka" ? 650 : 499;
+  const subCost = locale === "ka" ? meta.monthlySubKa : meta.monthlySubEn;
   const roiMultiple = (conservativeRecoveryMonthly / subCost).toFixed(1);
 
-  const switchLocale = (next: Locale) => {
-    setLocale(next);
-    setAvgPlanValue(next === "ka" ? 4200 : 4500);
+  const switchIndustry = (nextInd: Industry) => {
+    setIndustry(nextInd);
+    const nextCopy = PITCH_COPY[nextInd][locale];
+    setMonthlyConsults(nextCopy.defaultConsults);
+    setAvgPlanValue(nextCopy.defaultValue);
+    setSubmitted(false);
+  };
+
+  const switchLocale = (nextLoc: Locale) => {
+    setLocale(nextLoc);
+    const nextCopy = PITCH_COPY[industry][nextLoc];
+    setAvgPlanValue(nextCopy.defaultValue);
   };
 
   const handleLeadSubmit = async (e: React.FormEvent) => {
@@ -57,6 +213,7 @@ function PitchPageContent() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          industry,
           locale,
           clinicName,
           contactName,
@@ -76,58 +233,54 @@ function PitchPageContent() {
     }
   };
 
-  const pillars =
-    locale === "ka"
-      ? [
-          {
-            icon: ShieldAlert,
-            title: "0 სამედიცინო ჰალუცინაცია",
-            desc: "ალერგიაზე, ანესთეზიაზე ან მედიკამენტზე AI მყისიერად ჩერდება და 1-წინადადებიან შეტყობინებას უგზავნის ექიმს.",
-          },
-          {
-            icon: Lock,
-            title: "ფასის მკაცრი ლოქი",
-            desc: "AI ეყრდნობა მხოლოდ კლინიკის ვერიფიცირებულ ფასებსა და 0% განვადების პირობებს — ფასდაკლებას არასდროს იგონებს.",
-          },
-          {
-            icon: ClipboardCheck,
-            title: "პირველი 7 დღის დადასტურების რიგი",
-            desc: "არცერთი მესიჯი არ იგზავნება თქვენი 1-კლიკიანი დადასტურების გარეშე, სანამ 100%-ით არ დარწმუნდებით ხარისხში.",
-          },
-          {
-            icon: ShieldCheck,
-            title: "ძველი სისტემის შეცვლის გარეშე",
-            desc: "მუშაობს უბრალო CSV/Excel ექსპორტზე ან Open Dental / Cliniko-ზე. ინერგება 15 წუთში, მიგრაციის გარეშე.",
-          },
-        ]
-      : [
-          {
-            icon: ShieldAlert,
-            title: "Zero Medical Hallucinations",
-            desc: "Any question about allergies, anesthesia, pregnancy, or meds triggers a hard deterministic stop and instant clinician escalation.",
-          },
-          {
-            icon: Lock,
-            title: "Strict Verified Price Lock",
-            desc: "AI strictly cites your verified treatment plan value and 0% financing terms — never invents unauthorized discounts.",
-          },
-          {
-            icon: ClipboardCheck,
-            title: "First-7-Days Approval Queue",
-            desc: "Review and approve every WhatsApp/SMS draft in 1 click until you trust the tone 100%, then switch to Autopilot.",
-          },
-          {
-            icon: ShieldCheck,
-            title: "Zero EHR Migration Needed",
-            desc: "Sits cleanly on top of Excel/CSV exports, Open Dental, or Cliniko. Go live in 15 minutes with zero IT disruption.",
-          },
-        ];
+  const pillars = [
+    {
+      icon: ShieldAlert,
+      title: pc.pillar1Title,
+      desc: pc.pillar1Desc,
+    },
+    {
+      icon: Lock,
+      title: locale === "ka" ? "ფასის მკაცრი ლოქი" : "Strict Verified Price Lock",
+      desc:
+        locale === "ka"
+          ? "AI ეყრდნობა მხოლოდ თქვენს ვერიფიცირებულ ფასებსა და განვადების პირობებს — ფასდაკლებას არასდროს იგონებს."
+          : "AI strictly cites only your verified quotes and financing terms — never invents unauthorized discounts.",
+    },
+    {
+      icon: ClipboardCheck,
+      title: locale === "ka" ? "პირველი 7 დღის Approval Queue" : "First-7-Days Approval Queue",
+      desc:
+        locale === "ka"
+          ? "არცერთი მესიჯი არ იგზავნება თქვენი 1-კლიკიანი დადასტურების გარეშე, სანამ 100%-ით არ დარწმუნდებით."
+          : "Review and approve every WhatsApp/SMS draft in 1 click until you trust the tone 100%, then flip to Autopilot.",
+    },
+    {
+      icon: ShieldCheck,
+      title: locale === "ka" ? "ძველი სისტემის შეცვლის გარეშე" : "Zero CRM Migration Needed",
+      desc:
+        locale === "ka"
+          ? "მუშაობს უბრალო CSV/Excel ექსპორტზე ან არსებულ პროგრამაზე. ინერგება 15 წუთში."
+          : "Sits cleanly on top of Excel/CSV exports or your existing software. Go live in 15 minutes.",
+    },
+  ];
+
+  const industryTabs: {
+    key: Industry;
+    labelKa: string;
+    labelEn: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { key: "clinic", labelKa: "მედიცინა", labelEn: "Medical", icon: Stethoscope },
+    { key: "auto", labelKa: "ავტო / EV", labelEn: "Auto / EV", icon: Car },
+    { key: "realestate", labelKa: "უძრავი ქონება", labelEn: "Real Estate", icon: Building2 },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
               <Activity className="h-5 w-5" />
@@ -137,7 +290,27 @@ function PitchPageContent() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          {/* 3-Industry Switcher */}
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            {industryTabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = industry === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => switchIndustry(tab.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    active ? "bg-teal-700 text-white shadow-xs" : "text-slate-600 hover:bg-white"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {locale === "ka" ? tab.labelKa : tab.labelEn}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
               <button
                 onClick={() => switchLocale("ka")}
@@ -171,20 +344,12 @@ function PitchPageContent() {
       <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 text-center">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
           <Sparkles className="h-3.5 w-3.5" />
-          {locale === "ka"
-            ? "სტომატოლოგიური და ესთეტიკური კლინიკებისთვის • საქართველო & გლობალური"
-            : "For Private Dental & Aesthetic Clinics • UK, UAE, EU & Global"}
+          {pc.eyebrow}
         </div>
         <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-          {locale === "ka"
-            ? "დააბრუნე „მოვიფიქრებ“ პაციენტები კლინიკის კალენდარში ავტომატურად"
-            : "Turn Dormant Treatment Plans Into Booked Chairs Automatically"}
+          {pc.headline}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">
-          {locale === "ka"
-            ? "ყოველ კლინიკას ბაზაში უდევს ათიათასობით ლარის დაუსრულებელი იმპლანტაციის, ვინირებისა და ორთოდონტიის გეგმა. RecallFlow AI უსაფრთხო სამედიცინო გარდრეილებით აბრუნებს ამ პაციენტებს WhatsApp-ით."
-            : "Every private clinic sits on $150k+ of unscheduled implants, veneers, and Invisalign plans. RecallFlow re-engages them via WhatsApp/SMS with strict medical guardrails — zero EHR migration."}
-        </p>
+        <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{pc.subhead}</p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
@@ -211,23 +376,19 @@ function PitchPageContent() {
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700">
                 <Calculator className="h-4 w-4" />
                 {locale === "ka"
-                  ? "კლინიკის დაკარგული შემოსავლის კალკულატორი"
-                  : "Clinic Dormant Revenue & ROI Calculator"}
+                  ? `${meta.badgeKa} — დაკარგული შემოსავლის კალკულატორი`
+                  : `${meta.badgeEn} — Dormant Revenue & ROI Calculator`}
               </div>
               <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
                 {locale === "ka"
                   ? "რამდენი თანხა გიდევთ დღეს „გაჩერებულ“ ბაზაში?"
-                  : "How much revenue is sitting in your unscheduled list?"}
+                  : "How much revenue is sitting untouched in your pipeline?"}
               </h2>
 
               <div className="mt-7 space-y-6">
                 <div>
                   <div className="flex justify-between text-sm font-semibold">
-                    <span className="text-slate-700">
-                      {locale === "ka"
-                        ? "მაღალჩეკიანი კონსულტაციები თვეში"
-                        : "High-ticket consultations per month"}
-                    </span>
+                    <span className="text-slate-700">{pc.consultLabel}</span>
                     <span className="text-teal-800">{monthlyConsults}</span>
                   </div>
                   <input
@@ -244,9 +405,7 @@ function PitchPageContent() {
                 <div>
                   <div className="flex justify-between text-sm font-semibold">
                     <span className="text-slate-700">
-                      {locale === "ka"
-                        ? `საშუალო გეგმის ღირებულება (${cur})`
-                        : `Average treatment plan value (${cur})`}
+                      {pc.valueLabel} ({cur})
                     </span>
                     <span className="text-teal-800">
                       {cur}
@@ -255,9 +414,9 @@ function PitchPageContent() {
                   </div>
                   <input
                     type="range"
-                    min={800}
-                    max={12000}
-                    step={200}
+                    min={500}
+                    max={pc.maxVal}
+                    step={500}
                     value={avgPlanValue}
                     onChange={(e) => setAvgPlanValue(Number(e.target.value))}
                     className="mt-2 w-full accent-teal-700 cursor-pointer"
@@ -266,11 +425,7 @@ function PitchPageContent() {
 
                 <div>
                   <div className="flex justify-between text-sm font-semibold">
-                    <span className="text-slate-700">
-                      {locale === "ka"
-                        ? "პაციენტები, ვინც ამბობს „მოვიფიქრებ“ (%)"
-                        : 'Patients who leave saying "I\'ll think about it" (%)'}
-                    </span>
+                    <span className="text-slate-700">{pc.dropLabel}</span>
                     <span className="text-teal-800">{dropOffPct}%</span>
                   </div>
                   <input
@@ -295,8 +450,8 @@ function PitchPageContent() {
                   <div>
                     <div className="text-xs text-teal-100/80">
                       {locale === "ka"
-                        ? "ყოველთვიურად გაჩერებული გეგმები"
-                        : "Dormant treatment plans / month"}
+                        ? "ყოველთვიურად გაჩერებული ბაზა"
+                        : "Dormant pipeline / month"}
                     </div>
                     <div className="mt-1 text-3xl font-extrabold">
                       {cur}
@@ -304,7 +459,7 @@ function PitchPageContent() {
                     </div>
                     <div className="text-xs text-teal-200">
                       ({monthlyDormantPlans}{" "}
-                      {locale === "ka" ? "პაციენტი" : "patients"} • {cur}
+                      {locale === "ka" ? "კლიენტი" : "leads"} • {cur}
                       {annualDormantValue.toLocaleString()}/
                       {locale === "ka" ? "წელი" : "year"})
                     </div>
@@ -313,8 +468,8 @@ function PitchPageContent() {
                   <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20">
                     <div className="text-xs font-semibold text-emerald-200">
                       {locale === "ka"
-                        ? "კონსერვატიული დაბრუნება (22%) / თვეში"
-                        : "Conservative 22% Recovery / Month"}
+                        ? "კონსერვატიული დაბრუნება (20%) / თვეში"
+                        : "Conservative 20% Recovery / Month"}
                     </div>
                     <div className="mt-1 text-3xl font-extrabold text-white">
                       +{cur}
@@ -348,8 +503,8 @@ function PitchPageContent() {
         <div className="text-center">
           <h2 className="text-2xl font-extrabold text-slate-900">
             {locale === "ka"
-              ? "რატომ ენდობიან კლინიკები RecallFlow-ს (და არა ჩვეულებრივ ჩატბოტს)"
-              : "Built for Clinical Trust — Not Another Generic Chatbot"}
+              ? "რატომ ენდობიან ბიზნესები RecallFlow-ს (და არა ჩვეულებრივ ჩატბოტს)"
+              : "Built for High-Stakes Trust — Not Another Generic Chatbot"}
           </h2>
         </div>
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -374,33 +529,33 @@ function PitchPageContent() {
       {/* Pricing + Pilot Lead Form */}
       <section id="pilot-form" className="mx-auto max-w-6xl px-5 pb-20 pt-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Pricing Card */}
           <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs lg:col-span-5">
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
               {locale === "ka" ? "0 რისკის შეთავაზება" : "Zero-Risk Performance Pilot"}
             </span>
             <h3 className="mt-4 text-2xl font-extrabold text-slate-900">
-              {locale === "ka" ? "650 ₾ / თვე" : "$499 / month"}
+              {cur}
+              {subCost} / {locale === "ka" ? "თვე" : "month"}
             </h3>
             <p className="mt-1 text-xs text-slate-500">
               {locale === "ka"
-                ? "პირველი 14 დღე უფასო პილოტი — იხდით მხოლოდ მაშინ, როცა რეალურად დაგიბრუნებთ პაციენტებს."
-                : "14-day zero-risk pilot — if we don't put booked high-ticket patients back in your chairs, you pay $0."}
+                ? "პირველი 14 დღე უფასო პილოტი — იხდით მხოლოდ მაშინ, როცა რეალურად დაგიბრუნებთ კლიენტებს."
+                : "14-day zero-risk pilot — if we don't put booked high-value clients back on your calendar, you pay $0."}
             </p>
             <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
               {(locale === "ka"
                 ? [
-                    "უსასრულო დაუსრულებელი გეგმების ატვირთვა (CSV/Excel)",
-                    "WhatsApp Business API ორმხრივი AI კომუნიკაცია",
+                    "უსასრულო CSV/Excel ბაზის ატვირთვა",
+                    "WhatsApp Business API 3-ნაბიჯიანი ავტო-დაბრუნება",
                     "პირველი 7 დღის Approval Queue (სრული კონტროლი)",
-                    "სამედიცინო გარდრეილები & ექიმის ესკალაცია",
+                    `${meta.badgeKa}-ის უსაფრთხოების გარდრეილები & ესკალაცია`,
                     "ყოველთვიური ROI რეპორტი და მხარდაჭერა",
                   ]
                 : [
-                    "Unlimited dormant plan imports (CSV / Open Dental / Cliniko)",
-                    "2-way WhatsApp Business & SMS AI follow-ups",
+                    "Unlimited dormant pipeline imports (CSV / CRM)",
+                    "2-way WhatsApp Business & SMS 3-step recovery",
                     "First-7-days Approval Queue + Instant Human Takeover",
-                    "Hard clinical safety guardrails & clinician escalation",
+                    `${meta.badgeEn} domain safety guardrails & escalation`,
                     "Direct revenue attribution & monthly ROI export",
                   ]
               ).map((feat) => (
@@ -412,16 +567,15 @@ function PitchPageContent() {
             </ul>
           </div>
 
-          {/* Lead Form */}
           <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs lg:col-span-7">
             <h3 className="text-xl font-extrabold text-slate-900">
               {locale === "ka"
-                ? "მოითხოვე 14-დღიანი უფასო პილოტი"
-                : "Request Your 14-Day Zero-Risk Clinic Pilot"}
+                ? `მოითხოვე 14-დღიანი უფასო პილოტი (${meta.badgeKa})`
+                : `Request Your 14-Day Zero-Risk Pilot (${meta.badgeEn})`}
             </h3>
             <p className="mt-1 text-xs text-slate-500">
               {locale === "ka"
-                ? "შეავსე 3 ველი — დაგიკავშირდებით 2 საათში და 15 წუთში გავუშვებთ თქვენს კლინიკაზე."
+                ? "შეავსე 3 ველი — დაგიკავშირდებით 2 საათში და 15 წუთში გავუშვებთ თქვენს ბაზაზე."
                 : "Leave your details below — we'll configure your verified guardrails and launch in 15 minutes."}
             </p>
 
@@ -429,29 +583,25 @@ function PitchPageContent() {
               <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
                 <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
                 <h4 className="mt-2 text-base font-bold text-emerald-900">
-                  {locale === "ka"
-                    ? "მოთხოვნა მიღებულია!"
-                    : "Pilot Request Received!"}
+                  {locale === "ka" ? "მოთხოვნა მიღებულია!" : "Pilot Request Received!"}
                 </h4>
                 <p className="mt-1 text-xs text-emerald-800">
                   {locale === "ka"
                     ? "მონაცემი შენახულია სისტემაში — უახლოეს საათებში დაგიკავშირდებით."
-                    : "Your clinic details have been saved — our onboarding team will reach out shortly."}
+                    : "Your details have been saved — our onboarding team will reach out shortly."}
                 </p>
               </div>
             ) : (
               <form onSubmit={handleLeadSubmit} className="mt-5 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? "კლინიკის დასახელება *" : "Clinic Name *"}
+                    {locale === "ka" ? "კომპანიის დასახელება *" : "Company / Business Name *"}
                   </label>
                   <input
                     required
                     value={clinicName}
                     onChange={(e) => setClinicName(e.target.value)}
-                    placeholder={
-                      locale === "ka" ? "მაგ. დენტალ სტუდიო თბილისი" : "e.g. Harley Street Smile Studio"
-                    }
+                    placeholder={pc.placeholderOrg}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
                   />
                 </div>
@@ -464,7 +614,7 @@ function PitchPageContent() {
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      placeholder={locale === "ka" ? "მაგ. ნინო ბერიძე" : "e.g. Dr. Sarah Patel"}
+                      placeholder={locale === "ka" ? "მაგ. ნინო ბერიძე" : "e.g. Alex Morgan"}
                       className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
                     />
                   </div>
@@ -476,7 +626,7 @@ function PitchPageContent() {
                       required
                       value={phoneOrEmail}
                       onChange={(e) => setPhoneOrEmail(e.target.value)}
-                      placeholder={locale === "ka" ? "+995 599 ..." : "name@clinic.com"}
+                      placeholder={locale === "ka" ? "+995 599 ..." : "name@company.com"}
                       className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
                     />
                   </div>

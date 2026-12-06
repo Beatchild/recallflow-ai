@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateGuardrailedReply } from "@/lib/guardrail-engine";
-import { ClinicProfile, Locale, TreatmentPlan } from "@/lib/types";
+import type { ClinicProfile, Industry, Locale, TreatmentPlan } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
@@ -9,17 +9,22 @@ export async function POST(request: Request) {
       plan: TreatmentPlan;
       clinic: ClinicProfile;
       locale: Locale;
+      industry?: Industry;
     };
 
     if (!body.patientText || !body.plan || !body.clinic) {
       return NextResponse.json({ error: "Missing required payload fields" }, { status: 400 });
     }
 
+    const industry: Industry =
+      body.industry === "auto" || body.industry === "realestate" ? body.industry : "clinic";
+
     const result = await generateGuardrailedReply(
       body.patientText,
       body.plan,
       body.clinic,
-      body.locale || "ka"
+      body.locale || "ka",
+      industry
     );
 
     return NextResponse.json(result);

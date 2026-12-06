@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
+import { makeWorkspaceKey } from "@/lib/industries";
 import { readDatabase } from "@/lib/store";
-import { Locale } from "@/lib/types";
+import type { Industry, Locale } from "@/lib/types";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const locale: Locale = searchParams.get("locale") === "en" ? "en" : "ka";
+  const rawInd = searchParams.get("industry");
+  const industry: Industry =
+    rawInd === "auto" || rawInd === "realestate" ? rawInd : "clinic";
+
   const db = readDatabase();
-  const clinic = db.clinics[locale];
-  const plans = db.plans[locale];
+  const slice = db.workspaces[makeWorkspaceKey(industry, locale)];
+  const clinic = slice.clinic;
+  const plans = slice.plans;
 
   const escapeCsv = (val: string | number) => {
     const s = String(val ?? "");
@@ -19,8 +25,8 @@ export async function GET(request: Request) {
 
   const headers =
     locale === "ka"
-      ? ["პაციენტი", "ტელეფონი", "პროცედურა", "ექიმი", "თანხა", "სტატუსი", "დაჯავშნილი დრო", "კამპანიის ეტაპი"]
-      : ["Patient", "Phone", "Procedure", "Doctor", "Plan Value", "Status", "Booked Slot", "Sequence Step"];
+      ? ["კლიენტი", "ტელეფონი", "გეგმა/ობიექტი", "სპეციალისტი", "თანხა", "სტატუსი", "დაჯავშნილი დრო", "კამპანიის ეტაპი"]
+      : ["Client", "Phone", "Plan/Item", "Specialist", "Value", "Status", "Booked Slot", "Sequence Step"];
 
   const rows = plans.map((p) =>
     [
@@ -46,13 +52,13 @@ export async function GET(request: Request) {
     locale === "ka"
       ? [
           "",
-          `კლინიკა,${escapeCsv(clinic.name)}`,
+          `ბიზნესი,${escapeCsv(clinic.name)}`,
           `სულ გაჩერებული ბაზა,${clinic.currency}${totalPipeline}`,
           `დაბრუნებული შემოსავალი,${clinic.currency}${totalRecovered}`,
         ]
       : [
           "",
-          `Clinic,${escapeCsv(clinic.name)}`,
+          `Organization,${escapeCsv(clinic.name)}`,
           `Total Dormant Pipeline,${clinic.currency}${totalPipeline}`,
           `Total Recovered Revenue,${clinic.currency}${totalRecovered}`,
         ];
@@ -63,7 +69,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="recallflow_roi_report_${locale}.csv"`,
+      "Content-Disposition": `attachment; filename="recallflow_roi_${industry}_${locale}.csv"`,
     },
   });
 }

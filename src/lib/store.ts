@@ -1,14 +1,21 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { getInitialAuditLogs, getInitialClinic, getInitialPlans } from "./i18n";
+import {
+  getIndustryAuditLogs,
+  getIndustryClinic,
+  getIndustryPlans,
+  makeWorkspaceKey,
+} from "./industries";
 import type {
   AuditLogEntry,
   ClinicProfile,
+  Industry,
   Locale,
   PilotLead,
   TreatmentPlan,
   WorkspaceDatabase,
+  WorkspaceKey,
 } from "./types";
 
 const IS_SERVERLESS = Boolean(
@@ -17,25 +24,31 @@ const IS_SERVERLESS = Boolean(
 const DATA_DIR = IS_SERVERLESS
   ? path.join(os.tmpdir(), "recallflow-data")
   : path.join(process.cwd(), ".data");
-const DB_FILE = path.join(DATA_DIR, "recallflow-db.json");
+const DB_FILE = path.join(DATA_DIR, "recallflow-db-v2.json");
 
-// In-memory warm cache for serverless environments
 let memoryCache: WorkspaceDatabase | null = null;
 
+const ALL_KEYS: WorkspaceKey[] = [
+  "clinic_ka",
+  "clinic_en",
+  "auto_ka",
+  "auto_en",
+  "realestate_ka",
+  "realestate_en",
+];
+
 function buildDefaultDatabase(): WorkspaceDatabase {
+  const workspaces = {} as WorkspaceDatabase["workspaces"];
+  for (const key of ALL_KEYS) {
+    const [ind, loc] = key.split("_") as [Industry, Locale];
+    workspaces[key] = {
+      clinic: getIndustryClinic(ind, loc),
+      plans: getIndustryPlans(ind, loc),
+      auditLogs: getIndustryAuditLogs(ind, loc),
+    };
+  }
   return {
-    clinics: {
-      ka: getInitialClinic("ka"),
-      en: getInitialClinic("en"),
-    },
-    plans: {
-      ka: getInitialPlans("ka"),
-      en: getInitialPlans("en"),
-    },
-    auditLogs: {
-      ka: getInitialAuditLogs("ka"),
-      en: getInitialAuditLogs("en"),
-    },
+    workspaces,
     pilotLeads: [],
     updatedAt: new Date().toISOString(),
   };
@@ -54,19 +67,21 @@ export function readDatabase(): WorkspaceDatabase {
       const raw = fs.readFileSync(DB_FILE, "utf-8");
       const parsed = JSON.parse(raw) as Partial<WorkspaceDatabase>;
       const defaults = buildDefaultDatabase();
+      const merged = {} as WorkspaceDatabase["workspaces"];
+
+      for (const key of ALL_KEYS) {
+        const saved = parsed.workspaces?.[key];
+        merged[key] = {
+          clinic: { ...defaults.workspaces[key].clinic, ...(saved?.clinic || {}) },
+          plans: Array.isArray(saved?.plans) ? saved.plans : defaults.workspaces[key].plans,
+          auditLogs: Array.isArray(saved?.auditLogs)
+            ? saved.auditLogs
+            : defaults.workspaces[key].auditLogs,
+        };
+      }
+
       const hydrated: WorkspaceDatabase = {
-        clinics: {
-          ka: { ...defaults.clinics.ka, ...(parsed.clinics?.ka || {}) },
-          en: { ...defaults.clinics.en, ...(parsed.clinics?.en || {}) },
-        },
-        plans: {
-          ka: Array.isArray(parsed.plans?.ka) ? parsed.plans.ka : defaults.plans.ka,
-          en: Array.isArray(parsed.plans?.en) ? parsed.plans.en : defaults.plans.en,
-        },
-        auditLogs: {
-          ka: Array.isArray(parsed.auditLogs?.ka) ? parsed.auditLogs.ka : defaults.auditLogs.ka,
-          en: Array.isArray(parsed.auditLogs?.en) ? parsed.auditLogs.en : defaults.auditLogs.en,
-        },
+        workspaces: merged,
         pilotLeads: Array.isArray(parsed.pilotLeads) ? parsed.pilotLeads : [],
         updatedAt: parsed.updatedAt || new Date().toISOString(),
       };
@@ -79,7 +94,7 @@ export function readDatabase(): WorkspaceDatabase {
     try {
       fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf-8");
     } catch {
-      // Safe fallback to in-memory cache if filesystem is restricted
+      // Safe in-memory fallback
     }
     return initial;
   } catch {
@@ -107,7 +122,8 @@ export function resetDatabase(): WorkspaceDatabase {
   return writeDatabase(fresh);
 }
 
-export function saveLocaleWorkspace(
+export function saveWorkspaceSlice(
+  industry: Industry,
   locale: Locale,
   updates: {
     clinic?: ClinicProfile;
@@ -116,14 +132,15 @@ export function saveLocaleWorkspace(
   }
 ): WorkspaceDatabase {
   const db = readDatabase();
+  const key = makeWorkspaceKey(industry, locale);
   if (updates.clinic) {
-    db.clinics[locale] = updates.clinic;
+    db.workspaces[key].clinic = updates.clinic;
   }
   if (updates.plans) {
-    db.plans[locale] = updates.plans;
+    db.workspaces[key].plans = updates.plans;
   }
   if (updates.auditLog) {
-    db.auditLogs[locale] = [updates.auditLog, ...db.auditLogs[locale]].slice(0, 50);
+    db.workspaces[key].auditLogs = [updates.auditLog, ...db.workspaces[key].auditLogs].slice(0, 50);
   }
   return writeDatabase(db);
 }

@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateGuardrailedReply } from "@/lib/guardrail-engine";
-import { readDatabase, saveLocaleWorkspace } from "@/lib/store";
-import { Locale } from "@/lib/types";
+import { readDatabase, saveWorkspaceSlice } from "@/lib/store";
+import type { Industry, Locale, WorkspaceKey } from "@/lib/types";
 
-// Meta WhatsApp Cloud API Webhook Verification (GET)
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const mode = searchParams.get("hub.mode");
@@ -17,7 +16,6 @@ export async function GET(request: Request) {
   return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
 
-// Meta WhatsApp Cloud API Inbound Patient Message Handler (POST)
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
@@ -33,23 +31,29 @@ export async function POST(request: Request) {
     }
 
     const db = readDatabase();
-    let matchedLocale: Locale = "ka";
-    let matchedPlan = db.plans.ka.find(
-      (p) => p.phone.replace(/[^\d]/g, "").endsWith(fromDigits.slice(-9))
-    );
-    if (!matchedPlan) {
-      matchedLocale = "en";
-      matchedPlan = db.plans.en.find(
-        (p) => p.phone.replace(/[^\d]/g, "").endsWith(fromDigits.slice(-9))
+    let matchedKey: WorkspaceKey | null = null;
+    let matchedPlan = null;
+
+    for (const key of Object.keys(db.workspaces) as WorkspaceKey[]) {
+      const found = db.workspaces[key].plans.find((p) =>
+        p.phone.replace(/[^\d]/g, "").endsWith(fromDigits.slice(-9))
       );
+      if (found) {
+        matchedKey = key;
+        matchedPlan = found;
+        break;
+      }
     }
 
-    if (!matchedPlan) {
+    if (!matchedKey || !matchedPlan) {
       return NextResponse.json({ received: true, matched: false });
     }
 
-    const clinic = db.clinics[matchedLocale];
+    const [matchedIndustry, matchedLocale] = matchedKey.split("_") as [Industry, Locale];
+    const slice = db.workspaces[matchedKey];
+    const clinic = slice.clinic;
     const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
     const updatedPlan = {
       ...matchedPlan,
       messages: [
@@ -66,13 +70,20 @@ export async function POST(request: Request) {
     };
 
     if (matchedPlan.aiPaused) {
-      saveLocaleWorkspace(matchedLocale, {
-        plans: db.plans[matchedLocale].map((p) => (p.id === matchedPlan!.id ? updatedPlan : p)),
+      saveWorkspaceSlice(matchedIndustry, matchedLocale, {
+        plans: slice.plans.map((p) => (p.id === matchedPlan!.id ? updatedPlan : p)),
       });
       return NextResponse.json({ received: true, aiPaused: true });
     }
 
-    const aiResult = await generateGuardrailedReply(text, updatedPlan, clinic, matchedLocale);
+    const aiResult = await generateGuardrailedReply(
+      text,
+      updatedPlan,
+      clinic,
+      matchedLocale,
+      matchedIndustry
+    );
+
     const finalPlan = {
       ...updatedPlan,
       status: aiResult.newStatus,
@@ -94,7 +105,6 @@ export async function POST(request: Request) {
       ],
     };
 
-    // Send live reply via Meta WhatsApp Cloud API if configured
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
     const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
     if (phoneNumberId && accessToken) {
@@ -119,8 +129,8 @@ export async function POST(request: Request) {
       }
     }
 
-    saveLocaleWorkspace(matchedLocale, {
-      plans: db.plans[matchedLocale].map((p) => (p.id === finalPlan.id ? finalPlan : p)),
+    saveWorkspaceSlice(matchedIndustry, matchedLocale, {
+      plans: slice.plans.map((p) => (p.id === finalPlan.id ? finalPlan : p)),
     });
 
     return NextResponse.json({ received: true, matched: true, status: finalPlan.status });
