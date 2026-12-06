@@ -17,6 +17,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { INDUSTRY_META } from "@/lib/industries";
+import { createLeadClient } from "@/lib/leads-client";
 import type { Industry, Locale } from "@/lib/types";
 
 const PITCH_COPY: Record<
@@ -222,25 +223,21 @@ function PitchPageContent() {
     if (!clinicName.trim() || !contactName.trim() || !phoneOrEmail.trim()) return;
     setSubmitting(true);
     try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          industry,
-          locale,
-          clinicName,
-          contactName,
-          phoneOrEmail,
-          monthlyConsults,
-          estimatedDormantRevenue: monthlyDormantValue,
-        }),
+      await createLeadClient({
+        industry,
+        locale,
+        clinicName,
+        contactName,
+        phoneOrEmail,
+        monthlyConsults,
+        estimatedDormantRevenue: monthlyDormantValue,
+        stage: "new",
+        source: "pitch_page",
       });
-      if (res.ok) {
-        setSubmitted(true);
-        setClinicName("");
-        setContactName("");
-        setPhoneOrEmail("");
-      }
+      setSubmitted(true);
+      setClinicName("");
+      setContactName("");
+      setPhoneOrEmail("");
     } finally {
       setSubmitting(false);
     }

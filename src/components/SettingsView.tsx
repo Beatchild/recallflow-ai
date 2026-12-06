@@ -50,6 +50,16 @@ export function SettingsView({
   const [sysStatus, setSysStatus] = useState<SystemStatus | null>(null);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_MODE === "true") {
+      setSysStatus({
+        geminiConfigured: false,
+        openaiConfigured: false,
+        whatsappConfigured: false,
+        storageMode: "browser-local-demo",
+        webhookPath: "/api/whatsapp/webhook",
+      });
+      return;
+    }
     fetch("/api/system/status")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {

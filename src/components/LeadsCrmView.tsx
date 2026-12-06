@@ -11,6 +11,12 @@ import {
   X,
 } from "lucide-react";
 import { INDUSTRY_META } from "@/lib/industries";
+import {
+  createLeadClient,
+  deleteLeadClient,
+  fetchLeadsClient,
+  updateLeadStageClient,
+} from "@/lib/leads-client";
 import type { Industry, LeadStage, Locale, PilotLead } from "@/lib/types";
 
 interface LeadsCrmViewProps {
@@ -79,12 +85,9 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
 
   const loadLeads = async () => {
     try {
-      const res = await fetch("/api/leads");
-      if (res.ok) {
-        const data = (await res.json()) as { leads: PilotLead[] };
-        setLeads(data.leads || []);
-        onLeadsCountChange?.((data.leads || []).length);
-      }
+      const list = await fetchLeadsClient();
+      setLeads(list);
+      onLeadsCountChange?.(list.length);
     } finally {
       setLoading(false);
     }
@@ -100,27 +103,21 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
     if (!orgName.trim() || !contactName.trim() || !contactInfo.trim()) return;
     setAdding(true);
     try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          industry,
-          locale,
-          clinicName: orgName.trim(),
-          contactName: contactName.trim(),
-          phoneOrEmail: contactInfo.trim(),
-          monthlyConsults: 45,
-          estimatedDormantRevenue: locale === "ka" ? 90000 : 120000,
-          stage: "new",
-          source: "outbound",
-        }),
+      await createLeadClient({
+        industry,
+        locale,
+        clinicName: orgName.trim(),
+        contactName: contactName.trim(),
+        phoneOrEmail: contactInfo.trim(),
+        monthlyConsults: 45,
+        estimatedDormantRevenue: locale === "ka" ? 90000 : 120000,
+        stage: "new",
+        source: "outbound",
       });
-      if (res.ok) {
-        setOrgName("");
-        setContactName("");
-        setContactInfo("");
-        await loadLeads();
-      }
+      setOrgName("");
+      setContactName("");
+      setContactInfo("");
+      await loadLeads();
     } finally {
       setAdding(false);
     }
@@ -128,18 +125,14 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
 
   const handleStageChange = async (id: string, stage: LeadStage) => {
     setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage } : l)));
-    await fetch("/api/leads", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, stage }),
-    });
+    await updateLeadStageClient(id, stage);
   };
 
   const handleDelete = async (id: string) => {
     const next = leads.filter((l) => l.id !== id);
     setLeads(next);
     onLeadsCountChange?.(next.length);
-    await fetch(`/api/leads?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    await deleteLeadClient(id);
   };
 
   const handleCopyScript = async (lead: PilotLead) => {

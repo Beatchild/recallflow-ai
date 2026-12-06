@@ -49,6 +49,57 @@ export function DashboardView({
   const monthlySubCost = locale === "ka" ? meta.monthlySubKa : meta.monthlySubEn;
   const roiMultiple = recoveredRevenue > 0 ? (recoveredRevenue / monthlySubCost).toFixed(1) : "0.0";
 
+  const handleExportRoiCsv = () => {
+    const headers = [
+      "Client",
+      "Phone",
+      "Procedure / Item",
+      "Category",
+      "Specialist",
+      "Status",
+      `Value (${cur})`,
+      "Booked Slot",
+    ];
+    const escapeCell = (val: string | number | undefined) => {
+      const s = String(val ?? "");
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const rows = plans.map((p) => [
+      p.patientName,
+      p.phone,
+      p.procedure,
+      p.category,
+      p.doctorName,
+      p.status,
+      p.planValue,
+      p.bookedSlot || "",
+    ]);
+    const summaryRows = [
+      [],
+      ["Organization", clinic.name],
+      ["Total Pipeline", `${cur}${totalPipeline}`],
+      ["Recovered Revenue", `${cur}${recoveredRevenue}`],
+      ["Reply Rate", `${replyRate}%`],
+      ["Attributed ROI Multiple", `${roiMultiple}x`],
+    ];
+    const csvLines = [
+      headers.map(escapeCell).join(","),
+      ...rows.map((r) => r.map(escapeCell).join(",")),
+      ...summaryRows.map((r) => r.map(escapeCell).join(",")),
+    ];
+    const blob = new Blob(["\uFEFF" + csvLines.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `recallflow-roi-${industry}-${locale}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const funnelStages = [
     {
       label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant pipeline",
@@ -94,14 +145,14 @@ export function DashboardView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={`/api/export/roi-report?industry=${industry}&locale=${locale}`}
-            download
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B]"
+          <button
+            type="button"
+            onClick={handleExportRoiCsv}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-[#A1A1AA]" />
             {t.actions.exportRoi}
-          </a>
+          </button>
           <button
             onClick={() => onNavigate("approval")}
             className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"

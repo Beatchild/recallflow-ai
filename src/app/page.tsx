@@ -25,8 +25,13 @@ import { InboxSimulatorView } from "@/components/InboxSimulatorView";
 import { LeadsCrmView } from "@/components/LeadsCrmView";
 import { PipelineView } from "@/components/PipelineView";
 import { SettingsView } from "@/components/SettingsView";
-import { generateDraftForStep, ReplyEngineResult } from "@/lib/guardrail-engine";
+import {
+  generateDraftForStep,
+  ReplyEngineResult,
+  runDeterministicGuardrailReply,
+} from "@/lib/guardrail-engine";
 import { COPY } from "@/lib/i18n";
+import { fetchLeadsClient, IS_STATIC_MODE } from "@/lib/leads-client";
 import {
   getIndustryAuditLogs,
   getIndustryClinic,
@@ -92,6 +97,13 @@ export default function HomePage() {
       // ignore
     }
 
+    if (IS_STATIC_MODE) {
+      fetchLeadsClient()
+        .then((list) => setLeadsCount(list.length))
+        .catch(() => {});
+      return;
+    }
+
     fetch("/api/workspace")
       .then((res) => (res.ok ? res.json() : null))
       .then((db: WorkspaceDatabase | null) => {
@@ -135,6 +147,7 @@ export default function HomePage() {
     } catch {
       // ignore
     }
+    if (IS_STATIC_MODE) return;
     fetch("/api/workspace", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -192,6 +205,7 @@ export default function HomePage() {
   };
 
   const dispatchWhatsAppSend = async (to: string, text: string) => {
+    if (IS_STATIC_MODE) return "simulated" as const;
     try {
       const res = await fetch("/api/whatsapp/send", {
         method: "POST",
@@ -406,20 +420,31 @@ export default function HomePage() {
 
     if (targetPlan.aiPaused) return;
 
-    const res = await fetch("/api/ai/reply", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        patientText: text,
-        plan: planWithPatientMsg,
-        clinic,
-        locale,
-        industry,
-      }),
-    });
+    let data: ReplyEngineResult | null = null;
+    if (!IS_STATIC_MODE) {
+      try {
+        const res = await fetch("/api/ai/reply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            patientText: text,
+            plan: planWithPatientMsg,
+            clinic,
+            locale,
+            industry,
+          }),
+        });
+        if (res.ok) {
+          data = (await res.json()) as ReplyEngineResult;
+        }
+      } catch {
+        // fallback cleanly to deterministic client engine
+      }
+    }
 
-    if (!res.ok) return;
-    const data = (await res.json()) as ReplyEngineResult;
+    if (!data) {
+      data = runDeterministicGuardrailReply(text, planWithPatientMsg, clinic, locale, industry);
+    }
     setLastEngineLabel(data.engineLabel || null);
 
     const auditEntry: Omit<AuditLogEntry, "id" | "timestamp"> | undefined =
@@ -561,11 +586,20 @@ export default function HomePage() {
     } catch {
       // ignore
     }
-    const res = await fetch("/api/workspace", { method: "DELETE" });
-    if (res.ok) {
-      const fresh = (await res.json()) as WorkspaceDatabase;
-      setWorkspaces(fresh.workspaces);
-    } else {
+    if (IS_STATIC_MODE) {
+      setWorkspaces(buildClientDefaultWorkspaces());
+      showToast(locale === "ka" ? "დემო მონაცემები განულდა" : "Demo workspace reset");
+      return;
+    }
+    try {
+      const res = await fetch("/api/workspace", { method: "DELETE" });
+      if (res.ok) {
+        const fresh = (await res.json()) as WorkspaceDatabase;
+        setWorkspaces(fresh.workspaces);
+      } else {
+        setWorkspaces(buildClientDefaultWorkspaces());
+      }
+    } catch {
       setWorkspaces(buildClientDefaultWorkspaces());
     }
     showToast(locale === "ka" ? "დემო მონაცემები განულდა" : "Demo workspace reset");
