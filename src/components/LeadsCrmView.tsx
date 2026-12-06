@@ -56,17 +56,17 @@ const STAGE_STYLES: Record<LeadStage, string> = {
 const STAGE_LABELS: Record<Locale, Record<LeadStage, string>> = {
   ka: {
     new: "ახალი",
-    contacted: "მიწერილია",
-    demo: "დემო ჩანიშნულია",
-    pilot: "14-დღიანი პილოტი",
+    contacted: "მიწერილი",
+    demo: "დემო",
+    pilot: "პილოტი",
     won: "გადამხდელი",
   },
   en: {
     new: "New",
     contacted: "Contacted",
-    demo: "Demo booked",
-    pilot: "14-day pilot",
-    won: "Paying client",
+    demo: "Demo",
+    pilot: "Pilot",
+    won: "Won",
   },
 };
 
@@ -584,7 +584,6 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
               ) : (
                 filteredLeads.map((lead) => {
                   const stage: LeadStage = lead.stage || "new";
-                  const indMeta = INDUSTRY_META[lead.industry || "clinic"];
                   const websiteUrl = extractWebsiteUrl(lead.phoneOrEmail);
                   const phoneDigits = extractPhoneDigits(lead.phoneOrEmail);
                   const personalPitchUrl = getShareLink(
@@ -596,7 +595,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
 
                   return (
                     <tr key={lead.id} className="transition-colors hover:bg-white/[0.025]">
-                      <td className="max-w-[320px] px-4 py-3.5">
+                      <td className="max-w-[260px] px-3.5 py-3">
                         <div className="flex items-center gap-1.5">
                           <span className="truncate font-medium text-[#FAFAFA]">
                             {lead.clinicName}
@@ -618,21 +617,29 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                             </span>
                           )}
                         </div>
-                        <div className="font-mono-num mt-1 truncate text-[11px] text-[#71717A]">
+                        <div className="font-mono-num mt-0.5 truncate text-[11px] text-[#71717A]">
                           <span className="font-sans text-[#A1A1AA]">{lead.contactName}</span> ·{" "}
                           {lead.phoneOrEmail}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3.5">
+                      <td className="whitespace-nowrap px-2.5 py-3">
                         <span className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[11px] text-[#A1A1AA]">
-                          {locale === "ka" ? indMeta.badgeKa : indMeta.badgeEn}
+                          {lead.industry === "auto"
+                            ? "EV"
+                            : lead.industry === "realestate"
+                            ? locale === "ka"
+                              ? "უძრავი"
+                              : "Realty"
+                            : locale === "ka"
+                            ? "მედიცინა"
+                            : "Medical"}
                           <span className="text-[#52525B]">·</span>
                           <span className="font-mono-num text-[#FAFAFA]">
                             {lead.locale === "ka" ? "₾" : "$"}
                           </span>
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3.5">
+                      <td className="whitespace-nowrap px-2.5 py-3">
                         <select
                           value={stage}
                           onChange={(e) => void handleStageChange(lead.id, e.target.value as LeadStage)}
@@ -645,15 +652,15 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                           ))}
                         </select>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="whitespace-nowrap px-3.5 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1">
                           {phoneDigits && (
                             <a
                               href={buildWhatsAppDirectUrl(phoneDigits, scriptText)}
                               target="_blank"
                               rel="noreferrer"
                               title={locale === "ka" ? "პირდაპირ WhatsApp-ში გახსნა" : "Open in WhatsApp"}
-                              className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                              className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
                             >
                               <MessageCircle className="h-3 w-3" />
                               WA
@@ -668,19 +675,19 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                                 ? "პერსონალიზებული Pitch გვერდის ნახვა"
                                 : "Preview personalized pitch page"
                             }
-                            className="btn-press inline-flex items-center gap-0.5 rounded-md border border-white/[0.1] bg-[#09090B] px-2 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
+                            className="btn-press inline-flex items-center gap-0.5 rounded-md border border-white/[0.1] bg-[#09090B] px-2 py-1 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
                           >
                             Pitch
                             <ArrowUpRight className="h-3 w-3" />
                           </a>
                           <button
                             onClick={() => void handleCopyScript(lead)}
-                            className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#18181B] px-2.5 py-1.5 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.2] cursor-pointer"
+                            className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#18181B] px-2 py-1 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.2] cursor-pointer"
                           >
                             {copiedId === lead.id ? (
                               <>
                                 <Check className="h-3 w-3 text-emerald-400" />
-                                {locale === "ka" ? "დაკოპირდა" : "Copied"}
+                                {locale === "ka" ? "მზადაა" : "Copied"}
                               </>
                             ) : (
                               <>
@@ -691,15 +698,16 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                           </button>
                           <button
                             onClick={() => setAgreementLead(lead)}
-                            className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                            title={locale === "ka" ? "პილოტის შეთანხმება / PDF" : "Pilot Agreement PDF"}
+                            className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
                           >
                             <FileText className="h-3 w-3" />
-                            {locale === "ka" ? "შეთანხმება" : "PDF"}
+                            PDF
                           </button>
                           <button
                             onClick={() => void handleDelete(lead.id)}
                             aria-label="Delete lead"
-                            className="rounded-md p-1.5 text-[#71717A] hover:bg-rose-500/10 hover:text-rose-400 cursor-pointer"
+                            className="rounded-md p-1 text-[#71717A] hover:bg-rose-500/10 hover:text-rose-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
