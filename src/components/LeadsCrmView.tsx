@@ -2,19 +2,27 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  ArrowUpRight,
   Check,
   Copy,
   Database,
+  Download,
+  ExternalLink,
   FileText,
   Globe,
   Link2,
+  MessageCircle,
   Plus,
   Printer,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
 import {
   buildShareablePitchUrl,
+  buildWhatsAppDirectUrl,
+  extractPhoneDigits,
+  extractWebsiteUrl,
   FounderDeliveryConfig,
   getFounderConfig,
   REAL_GLOBAL_PROSPECTS,
@@ -104,6 +112,9 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
   });
   const [copiedLink, setCopiedLink] = useState(false);
   const [seedingPack, setSeedingPack] = useState<"tbilisi" | "global" | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [marketFilter, setMarketFilter] = useState<"all" | "ka" | "en">("all");
+  const [industryFilter, setIndustryFilter] = useState<"all" | Industry>("all");
 
   useEffect(() => {
     setFounderCfg(getFounderConfig());
@@ -127,9 +138,20 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
     return { origin: window.location.origin, basePath };
   };
 
-  const getShareLink = (targetIndustry: Industry = industry, targetLocale: Locale = locale) => {
+  const getShareLink = (
+    targetIndustry: Industry = industry,
+    targetLocale: Locale = locale,
+    targetOrg?: string
+  ) => {
     const { origin, basePath } = getOriginAndBase();
-    return buildShareablePitchUrl(origin, basePath, targetIndustry, targetLocale, founderCfg);
+    return buildShareablePitchUrl(
+      origin,
+      basePath,
+      targetIndustry,
+      targetLocale,
+      founderCfg,
+      targetOrg
+    );
   };
 
   const handleCopyShareLink = async () => {
@@ -211,7 +233,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
   };
 
   const handleCopyScript = async (lead: PilotLead) => {
-    const link = getShareLink(lead.industry || "clinic", lead.locale || "ka");
+    const link = getShareLink(lead.industry || "clinic", lead.locale || "ka", lead.clinicName);
     const script = buildColdScript(lead, link);
     try {
       await navigator.clipboard.writeText(script);
@@ -221,6 +243,51 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
     setCopiedId(lead.id);
     setTimeout(() => setCopiedId(null), 2200);
   };
+
+  const handleExportLeadsCsv = () => {
+    const headers = [
+      "Account",
+      "Contact",
+      "Details",
+      "Vertical",
+      "Market",
+      "Stage",
+      "Source",
+      "Personalized Pitch URL",
+    ];
+    const esc = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = filteredLeads.map((l) => [
+      l.clinicName,
+      l.contactName,
+      l.phoneOrEmail,
+      l.industry || "clinic",
+      l.locale === "ka" ? "Georgia (GEL)" : "Global (USD)",
+      l.stage || "new",
+      l.source || "outbound",
+      getShareLink(l.industry || "clinic", l.locale || "ka", l.clinicName),
+    ]);
+    const csv = [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `recallflow-pilot-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const filteredLeads = leads.filter((lead) => {
+    if (marketFilter !== "all" && (lead.locale || "ka") !== marketFilter) return false;
+    if (industryFilter !== "all" && (lead.industry || "clinic") !== industryFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const hay = `${lead.clinicName} ${lead.contactName} ${lead.phoneOrEmail}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
   const activePilots = leads.filter((l) => l.stage === "pilot").length;
   const bookedDemos = leads.filter((l) => l.stage === "demo").length;
@@ -234,8 +301,8 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-end xl:justify-between">
+        <div className="min-w-0">
           <h2 className="text-xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
             {locale === "ka"
               ? "პილოტის ლიდები და გაყიდვების CRM"
@@ -243,16 +310,16 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
           </h2>
           <p className="mt-1 text-xs text-[#71717A]">
             {locale === "ka"
-              ? "აქ გროვდება /pitch გვერდიდან შემოსული მოთხოვნები და შენი outbound სია — 1-კლიკიანი სკრიპტითა და დასაბეჭდი შეთანხმებით."
-              : "Captures live /pitch pilot requests alongside your outbound target list — with 1-click cold scripts and printable pilot agreements."}
+              ? "პერსონალური Pitch ბმული თითოეული კომპანიისთვის (?org=), 1-კლიკიანი სკრიპტი და დასაბეჭდი პილოტის შეთანხმება."
+              : "Per-account personalized pitch links (?org=), 1-click cold scripts, and printable zero-risk pilot agreements."}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={seedingPack !== null}
             onClick={() => void handleSeedPack("tbilisi")}
-            className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
+            className="btn-press inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
           >
             <Database className="h-3.5 w-3.5 text-emerald-400" />
             {seedingPack === "tbilisi"
@@ -267,7 +334,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
             type="button"
             disabled={seedingPack !== null}
             onClick={() => void handleSeedPack("global")}
-            className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
+            className="btn-press inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
           >
             <Globe className="h-3.5 w-3.5 text-emerald-400" />
             {seedingPack === "global"
@@ -277,6 +344,14 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
               : locale === "ka"
               ? "+12 ლონდონი / დუბაი ($)"
               : "+12 UK / UAE ($)"}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportLeadsCsv}
+            className="btn-press inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            CSV
           </button>
         </div>
       </div>
@@ -420,6 +495,62 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
         </button>
       </form>
 
+      {/* Filter & Search Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/[0.08] bg-[#111113] p-3">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              locale === "ka"
+                ? "ძიება კომპანიით, დომენით ან ნომრით..."
+                : "Search accounts, domains, or contacts..."
+            }
+            className="w-full rounded-lg border border-white/[0.08] bg-[#09090B] py-1.5 pl-8 pr-3 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#09090B] p-0.5 text-[11px]">
+            {(
+              [
+                { k: "all", ka: "ყველა", en: "All" },
+                { k: "ka", ka: "თბილისი (₾)", en: "Tbilisi (₾)" },
+                { k: "en", ka: "Global ($)", en: "Global ($)" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.k}
+                type="button"
+                onClick={() => setMarketFilter(opt.k)}
+                className={`rounded-md px-2.5 py-1 font-medium cursor-pointer ${
+                  marketFilter === opt.k
+                    ? "bg-[#18181B] text-[#FAFAFA]"
+                    : "text-[#71717A] hover:text-[#A1A1AA]"
+                }`}
+              >
+                {locale === "ka" ? opt.ka : opt.en}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={industryFilter}
+            onChange={(e) => setIndustryFilter(e.target.value as "all" | Industry)}
+            className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-1.5 text-[11px] font-medium text-[#A1A1AA] focus:outline-none cursor-pointer"
+          >
+            <option value="all">{locale === "ka" ? "ყველა სფერო" : "All verticals"}</option>
+            <option value="clinic">{locale === "ka" ? "მედიცინა" : "Medical"}</option>
+            <option value="auto">{locale === "ka" ? "ავტო / EV" : "Auto / EV"}</option>
+            <option value="realestate">{locale === "ka" ? "უძრავი ქონება" : "Real Estate"}</option>
+          </select>
+
+          <span className="font-mono-num px-1 text-[11px] text-[#71717A]">
+            {filteredLeads.length}/{leads.length}
+          </span>
+        </div>
+      </div>
+
       {/* Leads Hairline Table */}
       <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
         <div className="overflow-x-auto">
@@ -442,14 +573,42 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                     {locale === "ka" ? "იტვირთება..." : "Loading leads..."}
                   </td>
                 </tr>
+              ) : filteredLeads.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-[#71717A]">
+                    {locale === "ka" ? "ფილტრით ჩანაწერი არ მოიძებნა" : "No matching accounts"}
+                  </td>
+                </tr>
               ) : (
-                leads.map((lead) => {
+                filteredLeads.map((lead) => {
                   const stage: LeadStage = lead.stage || "new";
                   const indMeta = INDUSTRY_META[lead.industry || "clinic"];
+                  const websiteUrl = extractWebsiteUrl(lead.phoneOrEmail);
+                  const phoneDigits = extractPhoneDigits(lead.phoneOrEmail);
+                  const personalPitchUrl = getShareLink(
+                    lead.industry || "clinic",
+                    lead.locale || "ka",
+                    lead.clinicName
+                  );
+                  const scriptText = buildColdScript(lead, personalPitchUrl);
+
                   return (
                     <tr key={lead.id} className="transition-colors hover:bg-white/[0.02]">
                       <td className="px-4 py-3.5">
-                        <div className="font-medium text-[#FAFAFA]">{lead.clinicName}</div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-medium text-[#FAFAFA]">{lead.clinicName}</span>
+                          {websiteUrl && (
+                            <a
+                              href={websiteUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={websiteUrl}
+                              className="text-[#71717A] hover:text-emerald-400"
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
                         <div className="mt-0.5 text-[11px] text-[#71717A]">
                           {lead.source === "pitch_page"
                             ? locale === "ka"
@@ -487,6 +646,32 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                       </td>
                       <td className="px-4 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          {phoneDigits && (
+                            <a
+                              href={buildWhatsAppDirectUrl(phoneDigits, scriptText)}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={locale === "ka" ? "პირდაპირ WhatsApp-ში გახსნა" : "Open in WhatsApp"}
+                              className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20"
+                            >
+                              <MessageCircle className="h-3 w-3" />
+                              WA
+                            </a>
+                          )}
+                          <a
+                            href={personalPitchUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={
+                              locale === "ka"
+                                ? "პერსონალიზებული Pitch გვერდის ნახვა"
+                                : "Preview personalized pitch page"
+                            }
+                            className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#09090B] px-2 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
+                          >
+                            Pitch
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
                           <button
                             onClick={() => void handleCopyScript(lead)}
                             className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#18181B] px-2.5 py-1.5 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.2] cursor-pointer"
@@ -499,7 +684,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                             ) : (
                               <>
                                 <Copy className="h-3 w-3 text-[#A1A1AA]" />
-                                {locale === "ka" ? "სკრიპტი" : "Copy script"}
+                                {locale === "ka" ? "სკრიპტი" : "Script"}
                               </>
                             )}
                           </button>

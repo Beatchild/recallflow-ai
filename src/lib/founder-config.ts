@@ -40,7 +40,8 @@ export function buildShareablePitchUrl(
   basePath: string,
   industry: Industry,
   locale: Locale,
-  cfg: FounderDeliveryConfig
+  cfg: FounderDeliveryConfig,
+  orgName?: string
 ): string {
   const params = new URLSearchParams();
   params.set("industry", industry);
@@ -52,8 +53,33 @@ export function buildShareablePitchUrl(
   if (cfg.webhookUrl.trim().startsWith("https://")) {
     params.set("hook", cfg.webhookUrl.trim());
   }
+  if (orgName && orgName.trim()) {
+    params.set("org", orgName.trim());
+  }
   const cleanBase = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath;
   return `${origin}${cleanBase}/pitch/?${params.toString()}`;
+}
+
+export function extractWebsiteUrl(contactText: string): string | null {
+  if (!contactText) return null;
+  // Ignore email addresses
+  const tokens = contactText.split(/[\s—|,/]+/);
+  for (const token of tokens) {
+    if (token.includes("@")) continue;
+    const cleaned = token.replace(/^https?:\/\//i, "").replace(/[),.;]+$/, "");
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(cleaned)) {
+      return `https://${cleaned}`;
+    }
+  }
+  return null;
+}
+
+export function extractPhoneDigits(contactText: string): string | null {
+  if (!contactText || contactText.includes("@")) return null;
+  const match = contactText.match(/\+?\d[\d\s\-()]{7,}/);
+  if (!match) return null;
+  const digits = normalizeWhatsappDigits(match[0]);
+  return digits.length >= 9 ? digits : null;
 }
 
 export function buildPilotWhatsappText(params: {

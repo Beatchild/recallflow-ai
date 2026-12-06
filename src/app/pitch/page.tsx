@@ -199,7 +199,8 @@ function PitchPageContent() {
   const [avgPlanValue, setAvgPlanValue] = useState(pc.defaultValue);
   const [dropOffPct, setDropOffPct] = useState(50);
 
-  const [clinicName, setClinicName] = useState("");
+  const targetOrg = (searchParams.get("org") || "").trim();
+  const [clinicName, setClinicName] = useState(targetOrg);
   const [contactName, setContactName] = useState("");
   const [phoneOrEmail, setPhoneOrEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -412,6 +413,14 @@ function PitchPageContent() {
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:pt-20">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
+            {targetOrg && (
+              <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                <span className="text-emerald-400/70">
+                  {locale === "ka" ? "მომზადებულია:" : "Prepared for:"}
+                </span>
+                <span className="text-[#FAFAFA]">{targetOrg}</span>
+              </div>
+            )}
             <h1 className="max-w-2xl text-3xl font-bold leading-[1.12] tracking-[-0.035em] text-[#FAFAFA] sm:text-5xl">
               {pc.headline}
             </h1>
