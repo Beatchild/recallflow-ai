@@ -324,8 +324,8 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                 ? "იტვირთება..."
                 : "Loading..."
               : locale === "ka"
-              ? "+12 თბილისი (₾)"
-              : "+12 Tbilisi (₾)"}
+              ? "+22 საქართველო (₾)"
+              : "+22 Georgia (₾)"}
           </button>
           <button
             type="button"
@@ -339,8 +339,8 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                 ? "იტვირთება..."
                 : "Loading..."
               : locale === "ka"
-              ? "+12 ლონდონი / დუბაი ($)"
-              : "+12 UK / UAE ($)"}
+              ? "+22 UK / UAE ($)"
+              : "+22 UK / UAE ($)"}
           </button>
           <button
             type="button"
@@ -512,7 +512,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
             {(
               [
                 { k: "all", ka: "ყველა", en: "All" },
-                { k: "ka", ka: "თბილისი (₾)", en: "Tbilisi (₾)" },
+                { k: "ka", ka: "საქართველო (₾)", en: "Georgia (₾)" },
                 { k: "en", ka: "Global ($)", en: "Global ($)" },
               ] as const
             ).map((opt) => (
