@@ -17,10 +17,12 @@ import {
   ShieldAlert,
   ShieldCheck,
   Stethoscope,
+  Target,
 } from "lucide-react";
 import { ApprovalQueueView } from "@/components/ApprovalQueueView";
 import { DashboardView } from "@/components/DashboardView";
 import { InboxSimulatorView } from "@/components/InboxSimulatorView";
+import { LeadsCrmView } from "@/components/LeadsCrmView";
 import { PipelineView } from "@/components/PipelineView";
 import { SettingsView } from "@/components/SettingsView";
 import { generateDraftForStep, ReplyEngineResult } from "@/lib/guardrail-engine";
@@ -42,7 +44,7 @@ import type {
   WorkspaceKey,
 } from "@/lib/types";
 
-type TabKey = "dashboard" | "pipeline" | "approval" | "inbox" | "settings";
+type TabKey = "dashboard" | "pipeline" | "approval" | "inbox" | "leads" | "settings";
 
 function buildClientDefaultWorkspaces(): WorkspaceDatabase["workspaces"] {
   const keys: WorkspaceKey[] = [
@@ -71,6 +73,7 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [lastEngineLabel, setLastEngineLabel] = useState<string | null>(null);
+  const [leadsCount, setLeadsCount] = useState<number>(3);
   const [workspaces, setWorkspaces] = useState<WorkspaceDatabase["workspaces"]>(() =>
     buildClientDefaultWorkspaces()
   );
@@ -93,6 +96,7 @@ export default function HomePage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((db: WorkspaceDatabase | null) => {
         if (db?.workspaces?.clinic_ka) {
+          if (Array.isArray(db.pilotLeads)) setLeadsCount(db.pilotLeads.length);
           const hasLocal = Boolean(localStorage.getItem("recallflow_cache_v3"));
           if (!hasLocal) {
             setWorkspaces(db.workspaces);
@@ -609,6 +613,13 @@ export default function HomePage() {
       badgeTone: "rose",
     },
     {
+      key: "leads",
+      label: locale === "ka" ? "პილოტის ლიდები" : "Pilot leads",
+      icon: Target,
+      badge: leadsCount || undefined,
+      badgeTone: "amber",
+    },
+    {
       key: "settings",
       label: locale === "ka" ? "გარდრეილები" : "Guardrails",
       icon: Settings,
@@ -898,6 +909,14 @@ export default function HomePage() {
               onCoordinatorReply={handleCoordinatorReply}
               onToggleAiPause={handleToggleAiPause}
               onMarkBooked={handleMarkBooked}
+            />
+          )}
+
+          {activeTab === "leads" && (
+            <LeadsCrmView
+              industry={industry}
+              locale={locale}
+              onLeadsCountChange={setLeadsCount}
             />
           )}
 

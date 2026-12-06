@@ -11,6 +11,7 @@ import type {
   AuditLogEntry,
   ClinicProfile,
   Industry,
+  LeadStage,
   Locale,
   PilotLead,
   TreatmentPlan,
@@ -37,6 +38,50 @@ const ALL_KEYS: WorkspaceKey[] = [
   "realestate_en",
 ];
 
+function buildStarterLeads(): PilotLead[] {
+  return [
+    {
+      id: "lead-seed-1",
+      createdAt: new Date(Date.now() - 86400000).toISOString(),
+      industry: "clinic",
+      locale: "ka",
+      clinicName: "დენტალ სტუდიო ვაკე",
+      contactName: "ნინო კახიძე",
+      phoneOrEmail: "+995 599 12 45 78",
+      monthlyConsults: 55,
+      estimatedDormantRevenue: 110000,
+      stage: "demo",
+      source: "outbound",
+    },
+    {
+      id: "lead-seed-2",
+      createdAt: new Date(Date.now() - 43200000).toISOString(),
+      industry: "clinic",
+      locale: "en",
+      clinicName: "Mayfair Implant & Veneer Clinic",
+      contactName: "Dr. Hannah Patel",
+      phoneOrEmail: "hannah@mayfairsmile.co.uk",
+      monthlyConsults: 70,
+      estimatedDormantRevenue: 157500,
+      stage: "contacted",
+      source: "pitch_page",
+    },
+    {
+      id: "lead-seed-3",
+      createdAt: new Date(Date.now() - 21600000).toISOString(),
+      industry: "auto",
+      locale: "ka",
+      clinicName: "თბილისი EV & ჰიბრიდ ცენტრი",
+      contactName: "გიორგი ლომიძე",
+      phoneOrEmail: "+995 577 88 21 09",
+      monthlyConsults: 65,
+      estimatedDormantRevenue: 82500,
+      stage: "pilot",
+      source: "outbound",
+    },
+  ];
+}
+
 function buildDefaultDatabase(): WorkspaceDatabase {
   const workspaces = {} as WorkspaceDatabase["workspaces"];
   for (const key of ALL_KEYS) {
@@ -49,7 +94,7 @@ function buildDefaultDatabase(): WorkspaceDatabase {
   }
   return {
     workspaces,
-    pilotLeads: [],
+    pilotLeads: buildStarterLeads(),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -82,7 +127,10 @@ export function readDatabase(): WorkspaceDatabase {
 
       const hydrated: WorkspaceDatabase = {
         workspaces: merged,
-        pilotLeads: Array.isArray(parsed.pilotLeads) ? parsed.pilotLeads : [],
+        pilotLeads:
+          Array.isArray(parsed.pilotLeads) && parsed.pilotLeads.length > 0
+            ? parsed.pilotLeads
+            : defaults.pilotLeads,
         updatedAt: parsed.updatedAt || new Date().toISOString(),
       };
       memoryCache = hydrated;
@@ -149,10 +197,26 @@ export function addPilotLead(lead: Omit<PilotLead, "id" | "createdAt">): PilotLe
   const db = readDatabase();
   const created: PilotLead = {
     ...lead,
+    stage: lead.stage || "new",
+    source: lead.source || "pitch_page",
     id: `lead-${Date.now()}`,
     createdAt: new Date().toISOString(),
   };
   db.pilotLeads = [created, ...db.pilotLeads];
   writeDatabase(db);
   return created;
+}
+
+export function updatePilotLeadStage(id: string, stage: LeadStage): PilotLead[] {
+  const db = readDatabase();
+  db.pilotLeads = db.pilotLeads.map((l) => (l.id === id ? { ...l, stage } : l));
+  writeDatabase(db);
+  return db.pilotLeads;
+}
+
+export function deletePilotLead(id: string): PilotLead[] {
+  const db = readDatabase();
+  db.pilotLeads = db.pilotLeads.filter((l) => l.id !== id);
+  writeDatabase(db);
+  return db.pilotLeads;
 }

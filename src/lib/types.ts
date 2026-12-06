@@ -95,6 +95,8 @@ export interface ClinicProfile {
   sequenceCadence: SequenceStepConfig[];
 }
 
+export type LeadStage = "new" | "contacted" | "demo" | "pilot" | "won";
+
 export interface PilotLead {
   id: string;
   createdAt: string;
@@ -105,6 +107,8 @@ export interface PilotLead {
   phoneOrEmail: string;
   monthlyConsults: number;
   estimatedDormantRevenue: number;
+  stage?: LeadStage;
+  source?: "pitch_page" | "outbound";
 }
 
 export interface WorkspaceDatabase {
