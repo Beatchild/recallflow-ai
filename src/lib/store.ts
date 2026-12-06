@@ -20,7 +20,10 @@ import type {
 } from "./types";
 
 const IS_SERVERLESS = Boolean(
-  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.K_SERVICE
+  process.env.VERCEL ||
+    process.env.NETLIFY ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.K_SERVICE
 );
 const DATA_DIR = IS_SERVERLESS
   ? path.join(os.tmpdir(), "recallflow-data")
