@@ -354,7 +354,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
       </div>
 
       {/* Shareable Pitch Link & Direct Lead Delivery Config */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-4">
+      <div className="surface-card rounded-xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
           <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
             <Link2 className="h-3.5 w-3.5 text-emerald-400" />
@@ -418,7 +418,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
       </div>
 
       {/* Hairline 4-Column Pipeline Metrics */}
-      <div className="grid grid-cols-2 divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+      <div className="surface-card grid grid-cols-2 divide-y divide-white/[0.08] overflow-hidden rounded-xl lg:grid-cols-4 lg:divide-x lg:divide-y-0">
         <div className="p-5">
           <div className="text-xs text-[#A1A1AA]">
             {locale === "ka" ? "სულ მიზნობრივი ლიდები" : "Total pipeline leads"}
@@ -459,7 +459,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
       {/* Inline Add Outbound Prospect Form */}
       <form
         onSubmit={handleAddOutbound}
-        className="grid grid-cols-1 gap-2.5 rounded-xl border border-white/[0.08] bg-[#111113] p-4 md:grid-cols-12"
+        className="surface-card grid grid-cols-1 gap-2.5 rounded-xl p-4 md:grid-cols-12"
       >
         <input
           required
@@ -548,17 +548,22 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
         </div>
       </div>
 
-      {/* Leads Hairline Table */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+      {/* Leads Hairline Table — 4-Column Zero-Overflow Layout */}
+      <div className="surface-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-white/[0.08] bg-[#09090B]/60 text-[#71717A]">
               <tr>
-                <th className="px-4 py-3 font-medium">{locale === "ka" ? "ორგანიზაცია" : "Account"}</th>
-                <th className="px-4 py-3 font-medium">{locale === "ka" ? "საკონტაქტო" : "Contact"}</th>
-                <th className="px-4 py-3 font-medium">{locale === "ka" ? "სფერო / ბაზარი" : "Vertical"}</th>
-                <th className="px-4 py-3 font-medium">{locale === "ka" ? "ეტაპი" : "Stage"}</th>
-                <th className="px-4 py-3 text-right font-medium">
+                <th className="px-4 py-3 font-medium">
+                  {locale === "ka" ? "ორგანიზაცია და კონტაქტი" : "Account & contact"}
+                </th>
+                <th className="whitespace-nowrap px-3 py-3 font-medium">
+                  {locale === "ka" ? "სფერო" : "Vertical"}
+                </th>
+                <th className="whitespace-nowrap px-3 py-3 font-medium">
+                  {locale === "ka" ? "ეტაპი" : "Stage"}
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 text-right font-medium">
                   {locale === "ka" ? "გაყიდვის იარაღები" : "Sales actions"}
                 </th>
               </tr>
@@ -566,13 +571,13 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
             <tbody className="divide-y divide-white/[0.06]">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-[#71717A]">
+                  <td colSpan={4} className="px-4 py-8 text-center text-[#71717A]">
                     {locale === "ka" ? "იტვირთება..." : "Loading leads..."}
                   </td>
                 </tr>
               ) : filteredLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-[#71717A]">
+                  <td colSpan={4} className="px-4 py-8 text-center text-[#71717A]">
                     {locale === "ka" ? "ფილტრით ჩანაწერი არ მოიძებნა" : "No matching accounts"}
                   </td>
                 </tr>
@@ -590,45 +595,44 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                   const scriptText = buildColdScript(lead, personalPitchUrl);
 
                   return (
-                    <tr key={lead.id} className="transition-colors hover:bg-white/[0.02]">
-                      <td className="px-4 py-3.5">
+                    <tr key={lead.id} className="transition-colors hover:bg-white/[0.025]">
+                      <td className="max-w-[320px] px-4 py-3.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#FAFAFA]">{lead.clinicName}</span>
+                          <span className="truncate font-medium text-[#FAFAFA]">
+                            {lead.clinicName}
+                          </span>
                           {websiteUrl && (
                             <a
                               href={websiteUrl}
                               target="_blank"
                               rel="noreferrer"
                               title={websiteUrl}
-                              className="text-[#71717A] hover:text-emerald-400"
+                              className="shrink-0 text-[#71717A] transition-colors hover:text-emerald-400"
                             >
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
+                          {lead.source === "pitch_page" && (
+                            <span className="shrink-0 rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                              /pitch
+                            </span>
+                          )}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#71717A]">
-                          {lead.source === "pitch_page"
-                            ? locale === "ka"
-                              ? "შემოსულია /pitch-დან"
-                              : "Inbound via /pitch"
-                            : locale === "ka"
-                            ? "Outbound მიწერა"
-                            : "Outbound prospect"}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="text-[#FAFAFA]">{lead.contactName}</div>
-                        <div className="font-mono-num mt-0.5 text-[11px] text-[#71717A]">
+                        <div className="font-mono-num mt-1 truncate text-[11px] text-[#71717A]">
+                          <span className="font-sans text-[#A1A1AA]">{lead.contactName}</span> ·{" "}
                           {lead.phoneOrEmail}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5">
-                        <span className="rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[11px] text-[#A1A1AA]">
-                          {locale === "ka" ? indMeta.badgeKa : indMeta.badgeEn} •{" "}
-                          {lead.locale === "ka" ? "KA (₾)" : "Global ($)"}
+                      <td className="whitespace-nowrap px-3 py-3.5">
+                        <span className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#18181B] px-2 py-0.5 text-[11px] text-[#A1A1AA]">
+                          {locale === "ka" ? indMeta.badgeKa : indMeta.badgeEn}
+                          <span className="text-[#52525B]">·</span>
+                          <span className="font-mono-num text-[#FAFAFA]">
+                            {lead.locale === "ka" ? "₾" : "$"}
+                          </span>
                         </span>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="whitespace-nowrap px-3 py-3.5">
                         <select
                           value={stage}
                           onChange={(e) => void handleStageChange(lead.id, e.target.value as LeadStage)}
@@ -641,7 +645,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                           ))}
                         </select>
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {phoneDigits && (
                             <a
@@ -649,7 +653,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                               target="_blank"
                               rel="noreferrer"
                               title={locale === "ka" ? "პირდაპირ WhatsApp-ში გახსნა" : "Open in WhatsApp"}
-                              className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20"
+                              className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
                             >
                               <MessageCircle className="h-3 w-3" />
                               WA
@@ -664,7 +668,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                                 ? "პერსონალიზებული Pitch გვერდის ნახვა"
                                 : "Preview personalized pitch page"
                             }
-                            className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#09090B] px-2 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
+                            className="btn-press inline-flex items-center gap-0.5 rounded-md border border-white/[0.1] bg-[#09090B] px-2 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
                           >
                             Pitch
                             <ArrowUpRight className="h-3 w-3" />
@@ -687,10 +691,10 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
                           </button>
                           <button
                             onClick={() => setAgreementLead(lead)}
-                            className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                            className="btn-press inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
                           >
                             <FileText className="h-3 w-3" />
-                            {locale === "ka" ? "შეთანხმება" : "Agreement"}
+                            {locale === "ka" ? "შეთანხმება" : "PDF"}
                           </button>
                           <button
                             onClick={() => void handleDelete(lead.id)}
@@ -713,7 +717,7 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
       {/* Printable 1-Page Pilot Agreement Modal */}
       {agreementLead && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-white/[0.12] bg-[#111113] p-6">
+          <div className="animate-modal-in surface-card max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl p-6">
             <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
               <div>
                 <h3 className="text-sm font-semibold text-[#FAFAFA]">

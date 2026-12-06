@@ -125,55 +125,60 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      {/* Editorial Top Summary Bar — Zero Gradients, Hairline Architecture */}
-      <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6 lg:flex-row lg:items-end lg:justify-between">
+      {/* Editorial Top Summary Bar — Specular Dark Precision, Single-Row Hierarchy */}
+      <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
-            <span className="font-mono-num text-emerald-400">
-              {cur}
-              {recoveredRevenue.toLocaleString()}
-            </span>{" "}
-            <span className="font-normal text-[#A1A1AA]">
-              {locale === "ka" ? "დაბრუნებულია ბოლო 30 დღეში" : "recovered in the last 30 days"}
-            </span>
-          </h2>
-          <p className="mt-1.5 text-sm text-[#71717A]">
+          <div className="font-mono-num text-[11px] font-medium uppercase tracking-[0.08em] text-[#71717A]">
             {locale === "ka"
-              ? `პასუხის მაჩვენებელი ${replyRate}% — პლატფორმის ROI ${roiMultiple}x`
-              : `${replyRate}% reply rate — ${roiMultiple}x attributed platform ROI`}
-          </p>
+              ? "ბოლო 30 დღე · დაბრუნებული შემოსავალი"
+              : "Last 30 days · Attributed recovery"}
+          </div>
+          <div className="mt-2 flex flex-wrap items-baseline gap-3">
+            <h2 className="font-mono-num text-3xl font-semibold tracking-[-0.04em] text-[#FAFAFA] sm:text-4xl">
+              <span className="text-emerald-400">
+                {cur}
+                {recoveredRevenue.toLocaleString()}
+              </span>
+            </h2>
+            <span className="font-mono-num inline-flex items-center gap-1.5 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+              {roiMultiple}x ROI
+            </span>
+            <span className="font-mono-num text-xs text-[#71717A]">
+              {replyRate}% {locale === "ka" ? "პასუხის მაჩვენებელი" : "reply rate"}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleExportRoiCsv}
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"
+            className="btn-press inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-[#A1A1AA]" />
-            {t.actions.exportRoi}
+            {locale === "ka" ? "ROI CSV" : "Export CSV"}
           </button>
           <button
             onClick={() => onNavigate("approval")}
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"
+            className="btn-press inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"
           >
             <ClipboardCheck className="h-3.5 w-3.5 text-amber-400" />
             {locale === "ka"
-              ? `დადასტურების რიგი (${approvalQueue.length})`
-              : `Approval queue (${approvalQueue.length})`}
+              ? `დადასტურება (${approvalQueue.length})`
+              : `Approvals (${approvalQueue.length})`}
           </button>
           <button
             onClick={() => onNavigate("inbox")}
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
+            className="btn-primary inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer"
           >
-            {locale === "ka" ? "AI სიმულატორი" : "Open live simulator"}
+            {locale === "ka" ? "AI სიმულატორი" : "Live simulator"}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
       {/* Unified 4-Column Architectural Hairline Metric Grid */}
-      <div className="grid grid-cols-1 divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div className="surface-card grid grid-cols-1 divide-y divide-white/[0.08] overflow-hidden rounded-xl sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         <div className="p-5">
           <div className="text-xs font-medium text-[#A1A1AA]">{t.kpi.pipeline}</div>
           <div className="font-mono-num mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#FAFAFA]">
@@ -229,7 +234,7 @@ export function DashboardView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
           {/* Recovery Funnel */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+          <div className="surface-card rounded-xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
               <h3 className="text-sm font-semibold text-[#FAFAFA]">
                 {locale === "ka" ? "დაბრუნების ფანელი" : "Recovery conversion funnel"}
@@ -249,10 +254,10 @@ export function DashboardView({
                     </span>
                     <span className="font-mono-num text-xs text-[#71717A]">{stage.pct}%</span>
                   </div>
-                  <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
                     <div
-                      className={`h-full rounded-full ${
-                        idx === 3 ? "bg-emerald-500" : "bg-white/60"
+                      className={`h-full rounded-full transition-[width] duration-300 ${
+                        idx === 3 ? "bg-emerald-500" : "bg-white/55"
                       }`}
                       style={{ width: `${Math.max(stage.pct, 4)}%` }}
                     />
@@ -263,7 +268,7 @@ export function DashboardView({
           </div>
 
           {/* Category Breakdown */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+          <div className="surface-card rounded-xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
               <h3 className="text-sm font-semibold text-[#FAFAFA]">
                 {locale === "ka"
@@ -321,7 +326,7 @@ export function DashboardView({
 
         {/* Right Column: Action Queue + Audit Log */}
         <div className="space-y-6 lg:col-span-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+          <div className="surface-card overflow-hidden rounded-xl">
             <div className="border-b border-white/[0.08] px-5 py-4">
               <h3 className="text-sm font-semibold text-[#FAFAFA]">
                 {locale === "ka" ? "ყურადღებას ითხოვს" : "Action required"}
@@ -333,7 +338,7 @@ export function DashboardView({
                 <button
                   key={p.id}
                   onClick={() => onNavigate("inbox", p.id)}
-                  className="btn-press block w-full px-5 py-4 text-left hover:bg-[#18181B] cursor-pointer"
+                  className="btn-press block w-full border-l-2 border-l-rose-500 px-5 py-4 text-left hover:bg-[#18181B] cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-400">
@@ -356,7 +361,7 @@ export function DashboardView({
                 <button
                   key={p.id}
                   onClick={() => onNavigate("approval")}
-                  className="btn-press block w-full px-5 py-4 text-left hover:bg-[#18181B] cursor-pointer"
+                  className="btn-press block w-full border-l-2 border-l-amber-400/80 px-5 py-4 text-left hover:bg-[#18181B] cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
@@ -385,7 +390,7 @@ export function DashboardView({
           </div>
 
           {/* Audit Log */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+          <div className="surface-card rounded-xl">
             <div className="border-b border-white/[0.08] px-5 py-4">
               <h3 className="text-sm font-semibold text-[#FAFAFA]">
                 {locale === "ka" ? "აუდიტის ლოგი" : "Compliance audit log"}

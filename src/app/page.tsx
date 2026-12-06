@@ -118,6 +118,30 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
+  // Power-user keyboard shortcuts (1-6) for instant tab switching
+  useEffect(() => {
+    const tabOrder: TabKey[] = ["dashboard", "pipeline", "approval", "inbox", "leads", "settings"];
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < tabOrder.length) {
+        setActiveTab(tabOrder[idx]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const currentKey = makeWorkspaceKey(industry, locale);
   const currentSlice = workspaces[currentKey];
   const clinic = currentSlice.clinic;
@@ -663,23 +687,30 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen bg-[#09090B] text-[#FAFAFA]">
       {/* Left Precision Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col border-r border-white/[0.08] bg-[#111113] lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 flex-col border-r border-white/[0.08] bg-[#0D0D0F] lg:flex">
         {/* Wordmark */}
-        <div className="flex h-14 items-center gap-2.5 border-b border-white/[0.08] px-4">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            <Activity className="h-4 w-4" />
-          </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-sm font-semibold tracking-[-0.02em] text-[#FAFAFA]">
-              RecallFlow
-            </span>
-            <span className="font-mono-num text-[11px] text-[#71717A]">v2</span>
+        <div className="flex h-14 items-center justify-between border-b border-white/[0.07] px-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+              <Activity className="h-4 w-4" />
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-[14px] font-semibold tracking-[-0.025em] text-[#FAFAFA]">
+                RecallFlow
+              </span>
+              <span className="font-mono-num rounded border border-white/[0.08] bg-white/[0.03] px-1 py-0.5 text-[10px] text-[#71717A]">
+                v2
+              </span>
+            </div>
           </div>
         </div>
 
         {/* 3-Industry Recessed Switcher */}
-        <div className="border-b border-white/[0.08] p-3">
-          <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.06] bg-[#09090B] p-1">
+        <div className="border-b border-white/[0.07] px-3 py-3">
+          <div className="font-mono-num mb-2 px-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#52525B]">
+            {locale === "ka" ? "სექტორი" : "Vertical"}
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.07] bg-[#09090B] p-1">
             {industryOptions.map((opt) => {
               const Icon = opt.icon;
               const active = industry === opt.key;
@@ -694,7 +725,7 @@ export default function HomePage() {
                   }}
                   className={`btn-press flex flex-col items-center gap-1 rounded-md px-1.5 py-2 text-[11px] font-medium cursor-pointer ${
                     active
-                      ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                      ? "surface-elevated text-[#FAFAFA]"
                       : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
                   }`}
                 >
@@ -707,43 +738,64 @@ export default function HomePage() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-0.5 p-2.5">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.key;
-            return (
-              <button
-                key={item.key}
-                onClick={() => setActiveTab(item.key)}
-                className={`btn-press flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium cursor-pointer ${
-                  active
-                    ? "border border-white/[0.08] bg-[#18181B] text-[#FAFAFA]"
-                    : "border border-transparent text-[#A1A1AA] hover:bg-white/[0.03] hover:text-[#FAFAFA]"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className={`h-4 w-4 ${active ? "text-emerald-400" : "text-[#71717A]"}`} />
-                  {item.label}
-                </span>
-                {item.badge && (
-                  <span
-                    className={`font-mono-num rounded px-1.5 py-0.5 text-[11px] font-medium ${
-                      item.badgeTone === "rose"
-                        ? "border border-rose-500/30 bg-rose-500/15 text-rose-400"
-                        : "border border-amber-500/30 bg-amber-500/15 text-amber-400"
-                    }`}
-                  >
-                    {item.badge}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3">
+          <div className="font-mono-num mb-1.5 px-2.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[#52525B]">
+            {locale === "ka" ? "სამუშაო სივრცე" : "Workspace"}
+          </div>
+          <div className="space-y-0.5">
+            {navItems.map((item, idx) => {
+              const Icon = item.icon;
+              const active = activeTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => setActiveTab(item.key)}
+                  className={`btn-press group relative flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium cursor-pointer ${
+                    active
+                      ? "surface-elevated text-[#FAFAFA]"
+                      : "border border-transparent text-[#A1A1AA] hover:bg-white/[0.03] hover:text-[#FAFAFA]"
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-emerald-400" />
+                  )}
+                  <span className="flex items-center gap-2.5">
+                    <Icon
+                      className={`h-4 w-4 ${
+                        active ? "text-emerald-400" : "text-[#71717A] group-hover:text-[#A1A1AA]"
+                      }`}
+                    />
+                    {item.label}
                   </span>
-                )}
-              </button>
-            );
-          })}
+                  <span className="flex items-center gap-1.5">
+                    {item.badge ? (
+                      <span
+                        className={`font-mono-num rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          item.badgeTone === "rose"
+                            ? "border border-rose-500/30 bg-rose-500/15 text-rose-400"
+                            : "border border-amber-500/30 bg-amber-500/15 text-amber-400"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : (
+                      <kbd className="font-mono-num hidden rounded border border-white/[0.07] bg-[#09090B] px-1.5 py-0.5 text-[10px] text-[#52525B] group-hover:inline-block">
+                        {idx + 1}
+                      </kbd>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-          <div className="pt-3">
+          <div className="mt-5">
+            <div className="font-mono-num mb-1.5 px-2.5 text-[10px] font-medium uppercase tracking-[0.08em] text-[#52525B]">
+              {locale === "ka" ? "გაყიდვები" : "Growth"}
+            </div>
             <Link
               href={`/pitch?industry=${industry}&lang=${locale}`}
-              className="btn-press flex w-full items-center justify-between rounded-lg border border-white/[0.08] bg-[#09090B] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA]"
+              className="btn-press flex w-full items-center justify-between rounded-lg border border-white/[0.08] bg-[#111113] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA]"
             >
               <span>{t.actions.pitchPage}</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#71717A]" />
@@ -752,18 +804,20 @@ export default function HomePage() {
         </nav>
 
         {/* Bottom Mode & Locale */}
-        <div className="space-y-2.5 border-t border-white/[0.08] p-3">
-          <div className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#09090B] px-3 py-2">
+        <div className="space-y-2 border-t border-white/[0.07] p-3">
+          <div className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#09090B] px-3 py-2">
             <div>
-              <div className="text-[11px] text-[#71717A]">{t.modeLabel}</div>
-              <div className="text-xs font-medium text-[#FAFAFA]">
+              <div className="font-mono-num text-[10px] uppercase tracking-[0.06em] text-[#52525B]">
+                {t.modeLabel}
+              </div>
+              <div className="mt-0.5 text-xs font-medium text-[#FAFAFA]">
                 {clinic.approvalMode === "approval_required" ? t.approvalRequired : t.autopilot}
               </div>
             </div>
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
           </div>
 
-          <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.06] bg-[#09090B] p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.07] bg-[#09090B] p-1">
             <button
               onClick={() => {
                 setLocale("ka");
@@ -771,7 +825,7 @@ export default function HomePage() {
               }}
               className={`btn-press flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium cursor-pointer ${
                 locale === "ka"
-                  ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                  ? "surface-elevated text-[#FAFAFA]"
                   : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
               }`}
             >
@@ -784,7 +838,7 @@ export default function HomePage() {
               }}
               className={`btn-press flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium cursor-pointer ${
                 locale === "en"
-                  ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                  ? "surface-elevated text-[#FAFAFA]"
                   : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
               }`}
             >
@@ -797,13 +851,17 @@ export default function HomePage() {
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Minimal Hairline Header */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09090B]/90 px-5 backdrop-blur-md">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <h1 className="truncate text-sm font-semibold tracking-[-0.01em] text-[#FAFAFA]">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09090B]/85 px-6 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-2 text-xs">
+            <span className="hidden rounded border border-white/[0.08] bg-[#111113] px-2 py-0.5 font-medium text-[#A1A1AA] sm:inline-flex">
+              {locale === "ka" ? meta.badgeKa : meta.badgeEn}
+            </span>
+            <span className="hidden text-[#52525B] sm:inline">/</span>
+            <h1 className="truncate text-[13px] font-semibold tracking-[-0.015em] text-[#FAFAFA]">
               {clinic.name}
             </h1>
-            <span className="hidden text-[#71717A] sm:inline">/</span>
-            <span className="hidden truncate text-xs text-[#A1A1AA] sm:inline">
+            <span className="hidden text-[#52525B] md:inline">·</span>
+            <span className="hidden truncate text-xs text-[#71717A] md:inline">
               {clinic.city}
             </span>
           </div>
@@ -832,17 +890,17 @@ export default function HomePage() {
             </button>
           </div>
 
-          <div className="hidden items-center gap-3 sm:flex">
+          <div className="hidden items-center gap-2 sm:flex">
             <Link
               href={`/pitch?industry=${industry}&lang=${locale}`}
-              className="btn-press inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111113] px-2.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA]"
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.18] hover:text-[#FAFAFA]"
             >
               {locale === "ka" ? "ROI კალკულატორი" : "ROI Calculator"}
-              <ArrowUpRight className="h-3 w-3" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#71717A]" />
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111113] px-2.5 py-1.5 text-xs text-[#A1A1AA]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              {locale === "ka" ? "WhatsApp API" : "WhatsApp API"}
+            <span className="font-mono-num inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-emerald-300">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              WhatsApp API
             </span>
           </div>
         </header>
@@ -855,7 +913,7 @@ export default function HomePage() {
               onClick={() => setActiveTab(item.key)}
               className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium ${
                 activeTab === item.key
-                  ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                  ? "surface-elevated text-[#FAFAFA]"
                   : "text-[#71717A]"
               }`}
             >
@@ -866,9 +924,9 @@ export default function HomePage() {
 
         {/* Precision Toast */}
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 max-w-md">
+          <div className="animate-toast-in fixed bottom-5 right-5 z-50 max-w-md">
             <div
-              className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium text-[#FAFAFA] ${
+              className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium text-[#FAFAFA] shadow-2xl ${
                 toast.tone === "alert"
                   ? "border-rose-500/40 bg-[#18181B]"
                   : "border-emerald-500/40 bg-[#18181B]"
@@ -885,7 +943,8 @@ export default function HomePage() {
         )}
 
         {/* Active View */}
-        <main className="mx-auto w-full max-w-[1360px] flex-1 p-5 sm:p-6">
+        <main className="mx-auto w-full max-w-[1320px] flex-1 p-5 sm:p-7">
+          <div key={`${activeTab}-${currentKey}`} className="animate-view-in">
           {activeTab === "dashboard" && (
             <DashboardView
               industry={industry}
@@ -964,6 +1023,7 @@ export default function HomePage() {
               onResetDemo={() => void handleResetDemo()}
             />
           )}
+          </div>
         </main>
       </div>
     </div>

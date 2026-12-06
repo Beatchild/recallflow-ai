@@ -150,7 +150,7 @@ export function PipelineView({
   return (
     <div className="space-y-5">
       {/* Header Action Strip */}
-      <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-[#111113] p-5 md:flex-row md:items-center md:justify-between">
+      <div className="surface-card flex flex-col gap-4 rounded-xl p-5 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-base font-semibold tracking-[-0.02em] text-[#FAFAFA]">
             {locale === "ka"
@@ -248,7 +248,7 @@ export function PipelineView({
       </div>
 
       {/* Hairline Data Table */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+      <div className="surface-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-white/[0.08] bg-[#09090B]/60 text-[#71717A]">

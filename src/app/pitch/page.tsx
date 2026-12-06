@@ -410,7 +410,8 @@ function PitchPageContent() {
       </header>
 
       {/* Asymmetric Split Hero — Editorial Copy + Live Guardrail Trace Anchor */}
-      <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:pt-20">
+      <section className="bg-grid-subtle border-b border-white/[0.06]">
+        <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:pt-20">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             {targetOrg && (
@@ -430,14 +431,14 @@ function PitchPageContent() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#pilot-form"
-                className="btn-press inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-emerald-400"
+                className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
               >
                 {locale === "ka" ? "14-დღიანი უფასო პილოტი" : "Start 14-day zero-risk pilot"}
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
                 href="/"
-                className="btn-press inline-flex items-center gap-2 rounded-lg border border-white/[0.12] bg-[#111113] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] hover:border-white/[0.22] hover:bg-[#18181B]"
+                className="btn-press surface-card inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-[#FAFAFA] hover:border-white/[0.22] hover:bg-[#18181B]"
               >
                 {locale === "ka" ? "გამოსცადე ინტერაქტიული დემო" : "Open interactive demo"}
               </Link>
@@ -446,7 +447,7 @@ function PitchPageContent() {
 
           {/* Concrete Visual Anchor: Deterministic Guardrail Execution Trace */}
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#111113]">
+            <div className="surface-card overflow-hidden rounded-xl">
               <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#09090B]/60 px-4 py-3">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -486,10 +487,11 @@ function PitchPageContent() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* Hairline-Divided 4-Column Architectural Spec Strip (No Repetitive Cards) */}
-      <section className="border-y border-white/[0.08] bg-[#111113]">
+      <section className="border-b border-white/[0.08] bg-[#111113]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/[0.08] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {specs.map((item, idx) => (
             <div
@@ -507,7 +509,7 @@ function PitchPageContent() {
 
       {/* Asymmetric 7/5 Interactive ROI Calculator */}
       <section className="mx-auto max-w-6xl px-5 py-16">
-        <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+        <div className="surface-card overflow-hidden rounded-xl">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="p-7 sm:p-9 lg:col-span-7">
               <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
@@ -628,7 +630,7 @@ function PitchPageContent() {
       {/* Focused Conversion Footer: Pricing + Pilot Form */}
       <section id="pilot-form" className="mx-auto max-w-6xl px-5 pb-24">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-7 lg:col-span-5">
+          <div className="surface-card rounded-xl p-7 lg:col-span-5">
             <div className="text-xs font-medium text-emerald-400">
               {locale === "ka" ? "0 რისკის პილოტი" : "Zero-risk performance pilot"}
             </div>
@@ -670,7 +672,7 @@ function PitchPageContent() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-7 lg:col-span-7">
+          <div className="surface-card rounded-xl p-7 lg:col-span-7">
             <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#FAFAFA]">
               {locale === "ka"
                 ? `მოითხოვე 14-დღიანი უფასო პილოტი (${meta.badgeKa})`

@@ -35,7 +35,7 @@ export function ApprovalQueueView({
   return (
     <div className="space-y-6">
       {/* Trust Mode Control Bar */}
-      <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-[#111113] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="surface-card flex flex-col gap-4 rounded-xl p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
           <div>
@@ -121,7 +121,7 @@ export function ApprovalQueueView({
             return (
               <div
                 key={plan.id}
-                className="rounded-xl border border-white/[0.08] bg-[#111113] p-5"
+                className="surface-card rounded-xl p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>

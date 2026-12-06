@@ -108,7 +108,7 @@ export function SettingsView({
   return (
     <form onSubmit={handleSave} className="max-w-4xl space-y-6">
       {/* Organization Rules */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-6">
+      <div className="surface-card rounded-xl p-6">
         <div className="flex items-start gap-3 border-b border-white/[0.08] pb-5">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
           <div>
@@ -228,7 +228,7 @@ export function SettingsView({
       </div>
 
       {/* 3-Step Cadence Grid */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+      <div className="surface-card overflow-hidden rounded-xl">
         <div className="border-b border-white/[0.08] px-6 py-4">
           <h3 className="text-sm font-semibold text-[#FAFAFA]">
             {locale === "ka"
@@ -296,7 +296,7 @@ export function SettingsView({
       </div>
 
       {/* Infrastructure Telemetry */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+      <div className="surface-card overflow-hidden rounded-xl">
         <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
           <h3 className="text-sm font-semibold text-[#FAFAFA]">
             {locale === "ka" ? "ინფრასტრუქტურა და ინტეგრაციები" : "Infrastructure & integrations"}
@@ -360,7 +360,7 @@ export function SettingsView({
 
         <button
           type="submit"
-          className="btn-press inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-xs font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
+          className="btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-semibold cursor-pointer"
         >
           <Save className="h-4 w-4" />
           {saved ? t.actions.saved : t.actions.saveSettings}

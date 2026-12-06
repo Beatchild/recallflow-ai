@@ -106,7 +106,7 @@ export function InboxSimulatorView({
   }
 
   return (
-    <div className="grid h-[calc(100vh-8.5rem)] min-h-[620px] grid-cols-1 overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113] lg:grid-cols-12">
+    <div className="surface-card grid h-[calc(100vh-8.5rem)] min-h-[620px] grid-cols-1 overflow-hidden rounded-xl lg:grid-cols-12">
       {/* Left Conversation List */}
       <div className="flex min-h-0 flex-col border-b border-white/[0.08] lg:col-span-4 lg:border-b-0 lg:border-r">
         <div className="shrink-0 border-b border-white/[0.08] bg-[#09090B]/60 px-4 py-3">
@@ -133,8 +133,10 @@ export function InboxSimulatorView({
               <button
                 key={p.id}
                 onClick={() => onSelectPlan(p.id)}
-                className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
-                  isSelected ? "bg-[#18181B]" : "hover:bg-white/[0.02]"
+                className={`relative w-full border-l-2 px-4 py-3 text-left transition-colors cursor-pointer ${
+                  isSelected
+                    ? "border-l-emerald-400 bg-[#18181B]"
+                    : "border-l-transparent hover:bg-white/[0.025]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
