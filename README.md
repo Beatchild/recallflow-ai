@@ -1,35 +1,50 @@
-# RecallFlow AI — Clinic Treatment Plan Recovery Platform
+# RecallFlow AI — Dormant Pipeline Recovery Platform
 
-Turn unscheduled dental & aesthetic treatment plans into booked appointments using **zero-hallucination medical guardrails**, a **trust-first approval queue**, **3-step automated cadences**, and **direct ROI attribution**.
+A 3-in-1 WhatsApp & SMS dormant-pipeline recovery platform built for **Medical Clinics**, **Auto & EV Service Centers**, and **Real Estate Developers/Brokerages** across Local (Georgia — ₾ GEL) and Global (UK / UAE / EU — $ USD) markets.
 
-Built to run **Local (Georgia — ₾ GEL)** and **Global (UK / UAE / EU / US — $ USD)** from a single codebase.
+- **Live Demo App:** https://beatchild.github.io/recallflow-ai/
+- **Public ROI Calculator & Pilot Page:** https://beatchild.github.io/recallflow-ai/pitch/
 
-## Quick Start
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Beatchild/recallflow-ai)
+
+---
+
+## Core Architecture
+
+- **6 Isolated Workspaces:** 3 industries (`clinic`, `auto`, `realestate`) × 2 markets (`ka` ₾ / `en` $).
+- **Deterministic Safety Guardrails (Pre-LLM):** Hard domain safety gates evaluate every inbound message *before* any LLM call:
+  - **Medical:** Blocks allergy, anesthesia, pregnancy, and medication advice → pauses AI and escalates to clinician.
+  - **Auto / EV:** Blocks brake, steering, and high-voltage EV driveability advice → pauses AI and escalates to Master Technician.
+  - **Real Estate:** Blocks title deed, lien, Golden Visa, and mortgage approval promises → pauses AI and escalates to Senior Broker.
+  - **Compliance:** Instant opt-out suppression (`STOP` / `აღარ მომწეროთ`) and strict verified financing/price lock.
+- **Trust-First 7-Day Approval Queue:** Review, edit, and approve WhatsApp drafts with 1 click before enabling Autopilot.
+- **Founder Sales & ABM CRM:** Per-account personalized pitch URLs (`?org=<Company>&wa=<WhatsApp>`), direct WhatsApp/Webhook lead delivery, CSV export, and printable 1-page Zero-Risk Pilot Agreements.
+
+---
+
+## Local Development & Verification
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-- **Main Clinic App:** [http://localhost:3000](http://localhost:3000)
-- **Bilingual Sales Page & Interactive ROI Calculator:** [http://localhost:3000/pitch](http://localhost:3000/pitch)
-
-## Automated Safety Guardrail Tests
+Run deterministic guardrail unit tests (9/9):
 
 ```bash
 node --test tests/guardrails.test.ts
 ```
 
-## Core Architecture & Features
+Run production build:
 
-- **Persistent Server Storage (`/api/workspace`):** File-backed JSON workspace database (`.data/recallflow-db.json`) keeping plans, messages, clinic guardrails, compliance audit logs, and pilot leads across reloads (cleanly swappable to Supabase/PostgreSQL).
-- **1-Click Local ↔ Global Switcher (`ქართული ₾` / `Global $`):** Demo to a Tbilisi clinic and a London/Dubai clinic from the exact same interface.
-- **Zero-Migration CSV Importer + Manual Patient Entry:** Import from Excel, Open Dental, Dentrix, or Cliniko, or add high-ticket patients right after consultation.
-- **Trust-First Approval Queue + 3-Step Cadence (Day 1 → Day 4 → Day 10):** Review/edit every draft during the clinic's first 7 days, then flip to Autopilot.
-- **Live 2-Way WhatsApp Simulator & Meta Cloud API Webhook (`/api/whatsapp/send`, `/api/whatsapp/webhook`):** Deterministic hard gates block medical advice on allergies/pregnancy/medications, pause AI, and alert the clinician immediately.
-- **Executive ROI Dashboard & CSV Export (`/api/export/roi-report`):** Recovery funnel, category breakdown, live compliance audit trail, and downloadable monthly ROI report.
-- **Sales Pitch & Interactive ROI Calculator (`/pitch` + `/api/leads`):** Bilingual clinic leakage calculator that saves 14-day pilot requests directly to the backend.
+```bash
+npm run build
+```
 
-## Live Production Keys (`.env.local`)
+---
 
-Copy `.env.example` to `.env.local` to enable live Gemini/OpenAI replies and real Meta WhatsApp Cloud API delivery. Without keys, the built-in medical guardrail engine runs reliably out of the box.
+## Production Deployment
+
+1. **Static Demo & Pitch Site (GitHub Pages):** Automatically deploys on every push to `main` via `.github/workflows/deploy-pages.yml`.
+2. **Live WhatsApp Cloud API + Gemini 2.5 Flash Server (Render):** Click **Deploy to Render** above (uses `render.yaml` with `/api/health` checks) and set `GEMINI_API_KEY`, `WHATSAPP_ACCESS_TOKEN`, and `WHATSAPP_PHONE_NUMBER_ID`.
