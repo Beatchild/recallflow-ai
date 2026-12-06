@@ -412,7 +412,7 @@ export function InboxSimulatorView({
               placeholder={
                 composeAs === "patient"
                   ? locale === "ka"
-                    ? "ჩაწერე კლიენტის ნებისმიერი პასუხი გარდრეილის დასატესტად..."
+                    ? "ჩაწერე კლიენტის პასუხი გარდრეილის ტესტისთვის..."
                     : "Type any client message to test AI guardrails..."
                   : locale === "ka"
                   ? "მიწერე კლიენტს როგორც მენეჯერი..."

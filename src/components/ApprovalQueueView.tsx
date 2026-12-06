@@ -84,7 +84,7 @@ export function ApprovalQueueView({
           </h3>
           <p className="mt-0.5 text-xs text-[#71717A]">
             {locale === "ka"
-              ? `თითოეული მესიჯი გავლილია ${meta.badgeKa}-ის უსაფრთხოების და ფასის გარდრეილებზე`
+              ? "თითოეული მესიჯი გავლილია უსაფრთხოებისა და ფასის გარდრეილებზე"
               : `Every draft pre-verified against ${meta.badgeEn} safety and price-lock rules`}
           </p>
         </div>
@@ -171,7 +171,7 @@ export function ApprovalQueueView({
                 <textarea
                   value={currentText}
                   onChange={(e) => setEdits((prev) => ({ ...prev, [plan.id]: e.target.value }))}
-                  rows={3}
+                  rows={4}
                   className="mt-3 w-full rounded-lg border border-white/[0.1] bg-[#09090B] p-3.5 text-sm leading-relaxed text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                 />
 

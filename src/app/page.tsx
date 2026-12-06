@@ -618,7 +618,7 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen bg-[#09090B] text-[#FAFAFA]">
       {/* Left Precision Sidebar */}
-      <aside className="hidden w-[264px] shrink-0 flex-col border-r border-white/[0.08] bg-[#111113] lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col border-r border-white/[0.08] bg-[#111113] lg:flex">
         {/* Wordmark */}
         <div className="flex h-14 items-center gap-2.5 border-b border-white/[0.08] px-4">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">

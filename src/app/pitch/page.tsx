@@ -65,7 +65,7 @@ const PITCH_COPY: Record<
       valueLabel: "საშუალო გეგმის ღირებულება",
       dropLabel: "პაციენტები, ვინც ამბობს „მოვიფიქრებ“",
       defaultConsults: 45,
-      defaultValue: 4200,
+      defaultValue: 4000,
       maxVal: 12000,
       pillar1Title: "0 სამედიცინო ჰალუცინაცია",
       pillar1Desc:
@@ -103,7 +103,7 @@ const PITCH_COPY: Record<
       valueLabel: "საშუალო რემონტის შეფასება",
       dropLabel: "მძღოლები, ვინც რემონტს გადადებს",
       defaultConsults: 60,
-      defaultValue: 2600,
+      defaultValue: 2500,
       maxVal: 10000,
       pillar1Title: "0 უსაფრთხოების DIY რისკი",
       pillar1Desc:
@@ -121,7 +121,7 @@ const PITCH_COPY: Record<
       valueLabel: "Average declined estimate value",
       dropLabel: "Estimates left unapproved",
       defaultConsults: 60,
-      defaultValue: 2800,
+      defaultValue: 3000,
       maxVal: 10000,
       pillar1Title: "Zero unsafe driveability advice",
       pillar1Desc:
@@ -583,7 +583,7 @@ function PitchPageContent() {
                     "უსასრულო CSV/Excel ბაზის ატვირთვა",
                     "WhatsApp Business API 3-ნაბიჯიანი კამპანია",
                     "პირველი 7 დღის Approval Queue",
-                    `${meta.badgeKa}-ის დეტერმინისტული გარდრეილები`,
+                    "დარგობრივი დეტერმინისტული გარდრეილები",
                     "ყოველთვიური ROI რეპორტი (CSV)",
                   ]
                 : [
