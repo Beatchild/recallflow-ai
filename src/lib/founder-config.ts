@@ -1,0 +1,251 @@
+import type { Industry, Locale, PilotLead } from "./types";
+
+const FOUNDER_CONFIG_KEY = "recallflow_founder_cfg_v1";
+
+export interface FounderDeliveryConfig {
+  whatsapp: string;
+  webhookUrl: string;
+}
+
+export function normalizeWhatsappDigits(raw: string): string {
+  return raw.replace(/[^\d]/g, "");
+}
+
+export function getFounderConfig(): FounderDeliveryConfig {
+  try {
+    const raw = localStorage.getItem(FOUNDER_CONFIG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<FounderDeliveryConfig>;
+      return {
+        whatsapp: typeof parsed.whatsapp === "string" ? parsed.whatsapp : "",
+        webhookUrl: typeof parsed.webhookUrl === "string" ? parsed.webhookUrl : "",
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { whatsapp: "", webhookUrl: "" };
+}
+
+export function saveFounderConfig(cfg: FounderDeliveryConfig) {
+  try {
+    localStorage.setItem(FOUNDER_CONFIG_KEY, JSON.stringify(cfg));
+  } catch {
+    // ignore
+  }
+}
+
+export function buildShareablePitchUrl(
+  origin: string,
+  basePath: string,
+  industry: Industry,
+  locale: Locale,
+  cfg: FounderDeliveryConfig
+): string {
+  const params = new URLSearchParams();
+  params.set("industry", industry);
+  params.set("lang", locale);
+  const digits = normalizeWhatsappDigits(cfg.whatsapp);
+  if (digits.length >= 7) {
+    params.set("wa", digits);
+  }
+  if (cfg.webhookUrl.trim().startsWith("https://")) {
+    params.set("hook", cfg.webhookUrl.trim());
+  }
+  const cleanBase = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath;
+  return `${origin}${cleanBase}/pitch/?${params.toString()}`;
+}
+
+export function buildPilotWhatsappText(params: {
+  locale: Locale;
+  industryLabel: string;
+  clinicName: string;
+  contactName: string;
+  phoneOrEmail: string;
+  currency: string;
+  monthlyDormantValue: number;
+  conservativeRecoveryMonthly: number;
+}): string {
+  if (params.locale === "ka") {
+    return [
+      `RecallFlow AI — 14-დღიანი პილოტის მოთხოვნა (${params.industryLabel})`,
+      `კომპანია: ${params.clinicName}`,
+      `საკონტაქტო პირი: ${params.contactName}`,
+      `კონტაქტი: ${params.phoneOrEmail}`,
+      `გაჩერებული ბაზა/თვე: ${params.currency}${params.monthlyDormantValue.toLocaleString()}`,
+      `მოსალოდნელი დაბრუნება (20%): +${params.currency}${params.conservativeRecoveryMonthly.toLocaleString()}/თვე`,
+    ].join("\n");
+  }
+  return [
+    `RecallFlow AI — 14-Day Zero-Risk Pilot Request (${params.industryLabel})`,
+    `Company: ${params.clinicName}`,
+    `Contact: ${params.contactName}`,
+    `Phone / Email: ${params.phoneOrEmail}`,
+    `Est. Dormant Pipeline/mo: ${params.currency}${params.monthlyDormantValue.toLocaleString()}`,
+    `Projected Recovery (20%): +${params.currency}${params.conservativeRecoveryMonthly.toLocaleString()}/mo`,
+  ].join("\n");
+}
+
+export function buildWhatsAppDirectUrl(waDigits: string, text: string): string {
+  const clean = normalizeWhatsappDigits(waDigits);
+  const encoded = encodeURIComponent(text);
+  return clean.length >= 7
+    ? `https://wa.me/${clean}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}
+
+export async function forwardLeadToWebhook(
+  webhookUrl: string,
+  payload: Record<string, unknown>
+): Promise<boolean> {
+  const trimmed = webhookUrl.trim();
+  if (!trimmed.startsWith("https://")) return false;
+  try {
+    const res = await fetch(trimmed, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export const REAL_TBILISI_PROSPECTS: Omit<PilotLead, "id" | "createdAt">[] = [
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "Dadvani Center (დადვანის კლინიკა)",
+    contactName: "კლინიკის მენეჯერი",
+    phoneOrEmail: "dadvaniclinic.ge — საბურთალო (მიცკევიჩის 25ბ)",
+    monthlyConsults: 65,
+    estimatedDormantRevenue: 130000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "M Clinic (Tbilisi Gardens)",
+    contactName: "ადმინისტრაცია",
+    phoneOrEmail: "mclinic.ge — საბურთალო (ასათიანის 10)",
+    monthlyConsults: 60,
+    estimatedDormantRevenue: 120000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "Enamel Clinic",
+    contactName: "კლინიკის მენეჯერი",
+    phoneOrEmail: "enamelsmile.com — ვაკე / ცენტრი",
+    monthlyConsults: 55,
+    estimatedDormantRevenue: 110000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "Richter's Clinic",
+    contactName: "კლინიკის მენეჯერი",
+    phoneOrEmail: "richters.ge — ვაკე",
+    monthlyConsults: 50,
+    estimatedDormantRevenue: 100000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "Dentor / Ia Osadze Dental Clinic",
+    contactName: "კლინიკის მენეჯერი",
+    phoneOrEmail: "dentor.ge — საბურთალო",
+    monthlyConsults: 50,
+    estimatedDormantRevenue: 95000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "Noémie Aesthetic Clinic",
+    contactName: "ესთეტიკის მენეჯერი",
+    phoneOrEmail: "noemie.ge — თბილისი",
+    monthlyConsults: 70,
+    estimatedDormantRevenue: 85000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "clinic",
+    locale: "ka",
+    clinicName: "Silk Medical",
+    contactName: "ესთეტიკის დეპარტამენტი",
+    phoneOrEmail: "silkmedical.ge — თბილისი",
+    monthlyConsults: 75,
+    estimatedDormantRevenue: 115000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "auto",
+    locale: "ka",
+    clinicName: "EVC — Electronic Vehicles Center",
+    contactName: "სერვისის მენეჯერი",
+    phoneOrEmail: "evc.ge — თბილისი (Tesla / EV)",
+    monthlyConsults: 70,
+    estimatedDormantRevenue: 90000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "auto",
+    locale: "ka",
+    clinicName: "Autospace Service",
+    contactName: "სერვისის მენეჯერი",
+    phoneOrEmail: "autospace.ge — თბილისი (EV / Premium)",
+    monthlyConsults: 60,
+    estimatedDormantRevenue: 84000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "auto",
+    locale: "ka",
+    clinicName: "Diagnostic.ge (Hybrid Center)",
+    contactName: "სერვისის ხელმძღვანელი",
+    phoneOrEmail: "diagnostic.ge — თბილისი (Hybrid HV)",
+    monthlyConsults: 80,
+    estimatedDormantRevenue: 76000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "realestate",
+    locale: "ka",
+    clinicName: "BLOX Development",
+    contactName: "გაყიდვების ხელმძღვანელი",
+    phoneOrEmail: "blox.ge — კრწანისი / დიდი დიღომი",
+    monthlyConsults: 45,
+    estimatedDormantRevenue: 450000,
+    stage: "new",
+    source: "outbound",
+  },
+  {
+    industry: "realestate",
+    locale: "ka",
+    clinicName: "Tetri Kvadrati (თეთრი კვადრატი)",
+    contactName: "გაყიდვების მენეჯერი",
+    phoneOrEmail: "w2.ge — თბილისი",
+    monthlyConsults: 55,
+    estimatedDormantRevenue: 520000,
+    stage: "new",
+    source: "outbound",
+  },
+];

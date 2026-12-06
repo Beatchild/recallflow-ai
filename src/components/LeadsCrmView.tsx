@@ -4,12 +4,21 @@ import React, { useEffect, useState } from "react";
 import {
   Check,
   Copy,
+  Database,
   FileText,
+  Link2,
   Plus,
   Printer,
   Trash2,
   X,
 } from "lucide-react";
+import {
+  buildShareablePitchUrl,
+  FounderDeliveryConfig,
+  getFounderConfig,
+  REAL_TBILISI_PROSPECTS,
+  saveFounderConfig,
+} from "@/lib/founder-config";
 import { INDUSTRY_META } from "@/lib/industries";
 import {
   createLeadClient,
@@ -50,25 +59,28 @@ const STAGE_LABELS: Record<Locale, Record<LeadStage, string>> = {
   },
 };
 
-function buildColdScript(lead: PilotLead): string {
+function buildColdScript(lead: PilotLead, pitchLink?: string): string {
   const first = lead.contactName.split(" ")[0];
+  const linkSuffixKa = pitchLink ? `\n\nROI კალკულატორი და დემო: ${pitchLink}` : "";
+  const linkSuffixEn = pitchLink ? `\n\nInteractive ROI demo: ${pitchLink}` : "";
+
   if (lead.locale === "ka") {
     if (lead.industry === "auto") {
-      return `გამარჯობა ${first}, ვნახე ${lead.clinicName}. ერთი კონკრეტული კითხვა: დიაგნოსტიკის მერე რამდენი მძღოლი გადის „მოვიფიქრებ“-ით მაღალჩეკიან რემონტზე (EV/ჰიბრიდი, კოლოფი, ძრავი)? ავაწყვე WhatsApp სისტემა უსაფრთხოების გარდრეილებით, რომელიც ეტაპობრივი განვადებით აბრუნებს ამ შეფასებებს ლიფტზე. 14 დღე უფასოდ ვტესტავთ — თუ 3+ მანქანას ვერ დაგიბრუნებთ, 0 ₾. შემიძლია 5 წუთით გაჩვენოთ?`;
+      return `გამარჯობა ${first}, ვნახე ${lead.clinicName}. ერთი კონკრეტული კითხვა: დიაგნოსტიკის მერე რამდენი მძღოლი გადის „მოვიფიქრებ“-ით მაღალჩეკიან რემონტზე (EV/ჰიბრიდი, კოლოფი, ძრავი)? ავაწყვე WhatsApp სისტემა უსაფრთხოების გარდრეილებით, რომელიც ეტაპობრივი განვადებით აბრუნებს ამ შეფასებებს ლიფტზე. 14 დღე უფასოდ ვტესტავთ — თუ 3+ მანქანას ვერ დაგიბრუნებთ, 0 ₾. შემიძლია 5 წუთით გაჩვენოთ?${linkSuffixKa}`;
     }
     if (lead.industry === "realestate") {
-      return `გამარჯობა ${first}, ვნახე ${lead.clinicName}. გაყიდვების ბაზაში ალბათ ათობით „გაციებული“ მყიდველია ბოლო 6 თვიდან. ავაწყვე WhatsApp AI სისტემა (იურიდიული გარდრეილებით), რომელიც განახლებული შიდა განვადებით აბრუნებს მათ შოურუმში. 14-დღიანი უფასო პილოტი გვაქვს — შედეგის გარეშე 0 ₾. გაჩვენოთ 5-წუთიანი დემო?`;
+      return `გამარჯობა ${first}, ვნახე ${lead.clinicName}. გაყიდვების ბაზაში ალბათ ათობით „გაციებული“ მყიდველია ბოლო 6 თვიდან. ავაწყვე WhatsApp AI სისტემა (იურიდიული გარდრეილებით), რომელიც განახლებული შიდა განვადებით აბრუნებს მათ შოურუმში. 14-დღიანი უფასო პილოტი გვაქვს — შედეგის გარეშე 0 ₾. გაჩვენოთ 5-წუთიანი დემო?${linkSuffixKa}`;
     }
-    return `გამარჯობა ${first}, ვნახე ${lead.clinicName} — ძალიან კარგი შეფასებები გაქვთ. კონსულტაციაზე მოსული პაციენტებიდან, ვინც იმპლანტზე/ვინირებზე ამბობს „მოვიფიქრებ“, საშუალოდ რა ნაწილი ბრუნდება? ავაწყვე სისტემა სამედიცინო გარდრეილებით (ალერგიაზე/კლინიკურ კითხვაზე ეგრევე ექიმს აწვდის), რომელიც WhatsApp-ით აბრუნებს ძველ პაციენტებს კალენდარში. 14 დღე უფასო პილოტი — თუ 3+ პაციენტს ვერ დაგიბრუნებთ, 0 ₾. 5 წუთი გექნებათ ამ კვირაში?`;
+    return `გამარჯობა ${first}, ვნახე ${lead.clinicName} — ძალიან კარგი შეფასებები გაქვთ. კონსულტაციაზე მოსული პაციენტებიდან, ვინც იმპლანტზე/ვინირებზე ამბობს „მოვიფიქრებ“, საშუალოდ რა ნაწილი ბრუნდება? ავაწყვე სისტემა სამედიცინო გარდრეილებით (ალერგიაზე/კლინიკურ კითხვაზე ეგრევე ექიმს აწვდის), რომელიც WhatsApp-ით აბრუნებს ძველ პაციენტებს კალენდარში. 14 დღე უფასო პილოტი — თუ 3+ პაციენტს ვერ დაგიბრუნებთ, 0 ₾. 5 წუთი გექნებათ ამ კვირაში?${linkSuffixKa}`;
   }
 
   if (lead.industry === "auto") {
-    return `Hi ${first}, quick question for ${lead.clinicName}: how many high-margin diagnostic estimates walk out the door unapproved each month? We built a zero-migration WhatsApp/SMS recovery layer with hard vehicle safety guardrails that re-books those bays using your financing & parts tiers. Open to a 5-min look? 14-day zero-risk pilot — fewer than 3 booked bays and you pay $0.`;
+    return `Hi ${first}, quick question for ${lead.clinicName}: how many high-margin diagnostic estimates walk out the door unapproved each month? We built a zero-migration WhatsApp/SMS recovery layer with hard vehicle safety guardrails that re-books those bays using your financing & parts tiers. Open to a 5-min look? 14-day zero-risk pilot — fewer than 3 booked bays and you pay $0.${linkSuffixEn}`;
   }
   if (lead.industry === "realestate") {
-    return `Hi ${first}, quick question for ${lead.clinicName}: how many high-intent buyers from the last 6 months went quiet in your CRM? We built a WhatsApp revival layer with strict legal/mortgage guardrails that re-books private viewings using your verified payment plans. Open to a 5-min demo? 14-day zero-risk pilot — $0 if we don't book 3+ qualified viewings.`;
+    return `Hi ${first}, quick question for ${lead.clinicName}: how many high-intent buyers from the last 6 months went quiet in your CRM? We built a WhatsApp revival layer with strict legal/mortgage guardrails that re-books private viewings using your verified payment plans. Open to a 5-min demo? 14-day zero-risk pilot — $0 if we don't book 3+ qualified viewings.${linkSuffixEn}`;
   }
-  return `Hi ${first}, most private clinics like ${lead.clinicName} have $150k+ sitting in unscheduled implants, veneers, and aligners because front desks are buried handling today's chairs. We built a zero-migration WhatsApp/SMS recovery layer with deterministic clinical guardrails and a 7-day approval queue. Open to a 5-min look? 14-day pilot — fewer than 3 booked high-value patients and you pay $0.`;
+  return `Hi ${first}, most private clinics like ${lead.clinicName} have $150k+ sitting in unscheduled implants, veneers, and aligners because front desks are buried handling today's chairs. We built a zero-migration WhatsApp/SMS recovery layer with deterministic clinical guardrails and a 7-day approval queue. Open to a 5-min look? 14-day pilot — fewer than 3 booked high-value patients and you pay $0.${linkSuffixEn}`;
 }
 
 export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmViewProps) {
@@ -82,6 +94,66 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
   const [contactName, setContactName] = useState("");
   const [contactInfo, setContactInfo] = useState("");
   const [adding, setAdding] = useState(false);
+
+  // Founder delivery config & shareable link
+  const [founderCfg, setFounderCfg] = useState<FounderDeliveryConfig>({
+    whatsapp: "",
+    webhookUrl: "",
+  });
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [seedingTbilisi, setSeedingTbilisi] = useState(false);
+
+  useEffect(() => {
+    setFounderCfg(getFounderConfig());
+  }, []);
+
+  const updateFounderCfg = (patch: Partial<FounderDeliveryConfig>) => {
+    setFounderCfg((prev) => {
+      const next = { ...prev, ...patch };
+      saveFounderConfig(next);
+      return next;
+    });
+  };
+
+  const getOriginAndBase = () => {
+    if (typeof window === "undefined") {
+      return { origin: "https://beatchild.github.io", basePath: "/recallflow-ai" };
+    }
+    const basePath = window.location.pathname.startsWith("/recallflow-ai")
+      ? "/recallflow-ai"
+      : "";
+    return { origin: window.location.origin, basePath };
+  };
+
+  const getShareLink = (targetIndustry: Industry = industry, targetLocale: Locale = locale) => {
+    const { origin, basePath } = getOriginAndBase();
+    return buildShareablePitchUrl(origin, basePath, targetIndustry, targetLocale, founderCfg);
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(getShareLink());
+    } catch {
+      // ignore
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2200);
+  };
+
+  const handleSeedRealTbilisi = async () => {
+    setSeedingTbilisi(true);
+    try {
+      const existingNames = new Set(leads.map((l) => l.clinicName.toLowerCase()));
+      for (const item of REAL_TBILISI_PROSPECTS) {
+        if (!existingNames.has(item.clinicName.toLowerCase())) {
+          await createLeadClient(item);
+        }
+      }
+      await loadLeads();
+    } finally {
+      setSeedingTbilisi(false);
+    }
+  };
 
   const loadLeads = async () => {
     try {
@@ -136,7 +208,8 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
   };
 
   const handleCopyScript = async (lead: PilotLead) => {
-    const script = buildColdScript(lead);
+    const link = getShareLink(lead.industry || "clinic", lead.locale || "ka");
+    const script = buildColdScript(lead, link);
     try {
       await navigator.clipboard.writeText(script);
     } catch {
@@ -158,17 +231,98 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b border-white/[0.08] pb-5">
-        <h2 className="text-xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
-          {locale === "ka"
-            ? "პილოტის ლიდები და გაყიდვების CRM"
-            : "Pilot leads & founder outreach CRM"}
-        </h2>
-        <p className="mt-1 text-xs text-[#71717A]">
-          {locale === "ka"
-            ? "აქ გროვდება /pitch გვერდიდან შემოსული მოთხოვნები და შენი outbound სია — 1-კლიკიანი სკრიპტითა და დასაბეჭდი შეთანხმებით."
-            : "Captures live /pitch pilot requests alongside your outbound target list — with 1-click cold scripts and printable pilot agreements."}
-        </p>
+      <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
+            {locale === "ka"
+              ? "პილოტის ლიდები და გაყიდვების CRM"
+              : "Pilot leads & founder outreach CRM"}
+          </h2>
+          <p className="mt-1 text-xs text-[#71717A]">
+            {locale === "ka"
+              ? "აქ გროვდება /pitch გვერდიდან შემოსული მოთხოვნები და შენი outbound სია — 1-კლიკიანი სკრიპტითა და დასაბეჭდი შეთანხმებით."
+              : "Captures live /pitch pilot requests alongside your outbound target list — with 1-click cold scripts and printable pilot agreements."}
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={seedingTbilisi}
+          onClick={() => void handleSeedRealTbilisi()}
+          className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] disabled:opacity-50 cursor-pointer"
+        >
+          <Database className="h-3.5 w-3.5 text-emerald-400" />
+          {seedingTbilisi
+            ? locale === "ka"
+              ? "იტვირთება..."
+              : "Loading..."
+            : locale === "ka"
+            ? "+12 რეალური თბილისის კომპანია"
+            : "+12 Real Tbilisi Targets"}
+        </button>
+      </div>
+
+      {/* Shareable Pitch Link & Direct Lead Delivery Config */}
+      <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
+            <Link2 className="h-3.5 w-3.5 text-emerald-400" />
+            {locale === "ka"
+              ? "გაზიარების პერსონალური ბმული (კლიენტის ლიდი პირდაპირ შენს WhatsApp-ზე)"
+              : "Personal pitch link (routes pilot requests straight to your WhatsApp)"}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleCopyShareLink()}
+            className="btn-press inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-3 w-3" />
+                {locale === "ka" ? "ბმული დაკოპირდა" : "Link copied"}
+              </>
+            ) : (
+              <>
+                <Copy className="h-3 w-3" />
+                {locale === "ka" ? "დააკოპირე Pitch ბმული" : "Copy pitch link"}
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <label className="block text-[11px] text-[#71717A]">
+              {locale === "ka" ? "შენი WhatsApp ნომერი (მაგ: 995599...)" : "Your WhatsApp number"}
+            </label>
+            <input
+              value={founderCfg.whatsapp}
+              onChange={(e) => updateFounderCfg({ whatsapp: e.target.value })}
+              placeholder="995599123456"
+              className="font-mono-num mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-1.5 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
+            />
+          </div>
+          <div className="md:col-span-4">
+            <label className="block text-[11px] text-[#71717A]">
+              {locale === "ka"
+                ? "Formspree / Webhook URL (არასავალდებულო)"
+                : "Formspree / Webhook URL (optional)"}
+            </label>
+            <input
+              value={founderCfg.webhookUrl}
+              onChange={(e) => updateFounderCfg({ webhookUrl: e.target.value })}
+              placeholder="https://formspree.io/f/..."
+              className="font-mono-num mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-1.5 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
+            />
+          </div>
+          <div className="md:col-span-4">
+            <label className="block text-[11px] text-[#71717A]">
+              {locale === "ka" ? "მზა ბმული (ავტომატურად ემატება სკრიპტს)" : "Live share URL (auto-included in scripts)"}
+            </label>
+            <div className="font-mono-num mt-1 truncate rounded-lg border border-white/[0.06] bg-[#09090B] px-3 py-1.5 text-[11px] text-emerald-400">
+              {getShareLink()}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Hairline 4-Column Pipeline Metrics */}

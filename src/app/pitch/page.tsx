@@ -11,11 +11,20 @@ import {
   Car,
   Check,
   CheckCircle2,
+  Copy,
   Globe,
+  MessageCircle,
   ShieldAlert,
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
+import {
+  buildPilotWhatsappText,
+  buildWhatsAppDirectUrl,
+  forwardLeadToWebhook,
+  getFounderConfig,
+  normalizeWhatsappDigits,
+} from "@/lib/founder-config";
 import { INDUSTRY_META } from "@/lib/industries";
 import { createLeadClient } from "@/lib/leads-client";
 import type { Industry, Locale } from "@/lib/types";
@@ -195,6 +204,15 @@ function PitchPageContent() {
   const [phoneOrEmail, setPhoneOrEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lastSummaryText, setLastSummaryText] = useState("");
+  const [webhookDelivered, setWebhookDelivered] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const paramWa = normalizeWhatsappDigits(searchParams.get("wa") || "");
+  const paramHook = searchParams.get("hook") || "";
+  const storedCfg = typeof window !== "undefined" ? getFounderConfig() : { whatsapp: "", webhookUrl: "" };
+  const activeWa = paramWa || normalizeWhatsappDigits(storedCfg.whatsapp);
+  const activeHook = paramHook || storedCfg.webhookUrl;
 
   const cur = locale === "ka" ? "₾" : "$";
   const monthlyDormantPlans = Math.round((monthlyConsults * dropOffPct) / 100);
@@ -223,17 +241,50 @@ function PitchPageContent() {
     if (!clinicName.trim() || !contactName.trim() || !phoneOrEmail.trim()) return;
     setSubmitting(true);
     try {
+      const cleanClinic = clinicName.trim();
+      const cleanContact = contactName.trim();
+      const cleanPhone = phoneOrEmail.trim();
+
       await createLeadClient({
         industry,
         locale,
-        clinicName,
-        contactName,
-        phoneOrEmail,
+        clinicName: cleanClinic,
+        contactName: cleanContact,
+        phoneOrEmail: cleanPhone,
         monthlyConsults,
         estimatedDormantRevenue: monthlyDormantValue,
         stage: "new",
         source: "pitch_page",
       });
+
+      const summary = buildPilotWhatsappText({
+        locale,
+        industryLabel: locale === "ka" ? meta.badgeKa : meta.badgeEn,
+        clinicName: cleanClinic,
+        contactName: cleanContact,
+        phoneOrEmail: cleanPhone,
+        currency: cur,
+        monthlyDormantValue,
+        conservativeRecoveryMonthly,
+      });
+      setLastSummaryText(summary);
+
+      if (activeHook) {
+        const sent = await forwardLeadToWebhook(activeHook, {
+          source: "RecallFlow Pitch Page",
+          industry,
+          locale,
+          clinicName: cleanClinic,
+          contactName: cleanContact,
+          phoneOrEmail: cleanPhone,
+          monthlyConsults,
+          monthlyDormantValue,
+          conservativeRecoveryMonthly,
+          submittedAt: new Date().toISOString(),
+        });
+        setWebhookDelivered(sent);
+      }
+
       setSubmitted(true);
       setClinicName("");
       setContactName("");
@@ -241,6 +292,17 @@ function PitchPageContent() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCopySummary = async () => {
+    if (!lastSummaryText) return;
+    try {
+      await navigator.clipboard.writeText(lastSummaryText);
+    } catch {
+      // ignore
+    }
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 2200);
   };
 
   const specs = [
@@ -612,16 +674,59 @@ function PitchPageContent() {
             </p>
 
             {submitted ? (
-              <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-                <h4 className="mt-3 text-sm font-semibold text-[#FAFAFA]">
-                  {locale === "ka" ? "მოთხოვნა შენახულია" : "Pilot request received"}
-                </h4>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
-                  {locale === "ka"
-                    ? "მონაცემი დაფიქსირდა სისტემაში — უახლოეს საათებში დაგიკავშირდებით."
-                    : "Your details have been saved — our team will reach out shortly."}
-                </p>
+              <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-400" />
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#FAFAFA]">
+                      {locale === "ka" ? "მოთხოვნა შენახულია" : "Pilot request received"}
+                    </h4>
+                    <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">
+                      {webhookDelivered
+                        ? locale === "ka"
+                          ? "მონაცემი ავტომატურად გადაიგზავნა ჩვენს გუნდთან — სწრაფი გაშვებისთვის შეგიძლიათ WhatsApp-ითაც მოგვწეროთ."
+                          : "Your details were forwarded directly to our team — you can also confirm via WhatsApp for priority setup."
+                        : locale === "ka"
+                        ? "15-წუთიანი გაშვების დასაჩქარებლად დააჭირეთ ქვედა ღილაკს და წინასწარ შევსებული შეტყობინება პირდაპირ WhatsApp-ში გაიხსნება."
+                        : "For immediate 15-minute onboarding, tap below to send your pre-filled ROI brief directly via WhatsApp."}
+                    </p>
+                  </div>
+                </div>
+
+                {lastSummaryText && (
+                  <pre className="font-mono-num mt-4 whitespace-pre-wrap rounded-lg border border-white/[0.08] bg-[#09090B] p-3.5 text-[11px] leading-relaxed text-[#A1A1AA]">
+                    {lastSummaryText}
+                  </pre>
+                )}
+
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={buildWhatsAppDirectUrl(activeWa, lastSummaryText)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-press inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-emerald-400"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    {locale === "ka" ? "დაადასტურე WhatsApp-ით" : "Send via WhatsApp"}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySummary()}
+                    className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] cursor-pointer"
+                  >
+                    {copiedSummary ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        {locale === "ka" ? "დაკოპირდა" : "Copied"}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                        {locale === "ka" ? "ტექსტის კოპირება" : "Copy brief"}
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleLeadSubmit} className="mt-6 space-y-4">
