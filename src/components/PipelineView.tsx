@@ -3,7 +3,6 @@
 import React, { useRef, useState } from "react";
 import {
   Download,
-  FileSpreadsheet,
   MessageSquare,
   Plus,
   Search,
@@ -28,13 +27,13 @@ interface PipelineViewProps {
 }
 
 const STATUS_BADGE: Record<PatientStatus, string> = {
-  pending: "bg-slate-100 text-slate-700 border-slate-200",
-  needs_approval: "bg-amber-50 text-amber-800 border-amber-200",
-  in_sequence: "bg-sky-50 text-sky-700 border-sky-200",
-  replied: "bg-teal-50 text-teal-800 border-teal-200",
-  escalated: "bg-rose-50 text-rose-700 border-rose-200",
-  booked: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  opted_out: "bg-zinc-100 text-zinc-500 border-zinc-200",
+  pending: "border-white/[0.1] bg-white/[0.04] text-[#A1A1AA]",
+  needs_approval: "border-amber-500/30 bg-amber-500/10 text-amber-400",
+  in_sequence: "border-white/[0.14] bg-white/[0.06] text-[#FAFAFA]",
+  replied: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
+  escalated: "border-rose-500/30 bg-rose-500/10 text-rose-400",
+  booked: "border-emerald-500/40 bg-emerald-500/15 text-emerald-400",
+  opted_out: "border-white/[0.06] bg-transparent text-[#71717A]",
 };
 
 export function PipelineView({
@@ -75,7 +74,7 @@ export function PipelineView({
         onImportPlans(parsed);
         setImportNotice(
           locale === "ka"
-            ? `წარმატებით აიტვირთა ${parsed.length} ჩანაწერი (${clinic.currency}${parsed
+            ? `აიტვირთა ${parsed.length} ჩანაწერი (${clinic.currency}${parsed
                 .reduce((s, p) => s + p.planValue, 0)
                 .toLocaleString()})`
             : `Imported ${parsed.length} dormant records (${clinic.currency}${parsed
@@ -150,98 +149,91 @@ export function PipelineView({
 
   return (
     <div className="space-y-5">
-      {/* CSV Importer + Manual Add Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-700">
-              <FileSpreadsheet className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                {locale === "ka"
-                  ? `ატვირთე ${meta.badgeKa}-ის გაჩერებული ბაზა (Zero Migration)`
-                  : `Import Dormant ${meta.badgeEn} Pipeline (Zero Migration)`}
-              </h3>
-              <p className="text-xs text-slate-500">
-                {locale === "ka"
-                  ? "ატვირთე CSV/Excel ექსპორტი ან დაამატე ჩანაწერი ხელით — AI ავტომატურად აარჩევს 3-ნაბიჯიან კამპანიას."
-                  : "Upload a CSV from your existing CRM/software or add a lead manually — AI handles 3-step recovery."}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              onClick={() => {
-                setNewCategory(meta.categories[0].key);
-                setNewDoctor(clinic.doctors[0] || "");
-                setShowAddModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              {locale === "ka" ? `+ ${meta.entitySingularKa}` : `+ Add ${meta.entitySingularEn}`}
-            </button>
-            <button
-              onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t.actions.downloadTemplate}
-            </button>
-            <button
-              onClick={handleDemoBatchImport}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100 cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {locale === "ka" ? "+4 დემო ჩანაწერი" : "Load +4 Demo Rows"}
-            </button>
-            <button
-              onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800 cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              {t.actions.uploadCsv}
-            </button>
-          </div>
+      {/* Header Action Strip */}
+      <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-[#111113] p-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-base font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+            {locale === "ka"
+              ? `${meta.badgeKa} — გაჩერებული ბაზის იმპორტი`
+              : `${meta.badgeEn} — Dormant pipeline import`}
+          </h2>
+          <p className="mt-1 text-xs text-[#71717A]">
+            {locale === "ka"
+              ? "ატვირთე CSV/Excel ექსპორტი არსებული სისტემიდან ან დაამატე ჩანაწერი ხელით."
+              : "Import a CSV export from your existing CRM/EHR or add an unscheduled record manually."}
+          </p>
         </div>
 
-        {importNotice && (
-          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
-            ✓ {importNotice}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            onClick={() => {
+              setNewCategory(meta.categories[0].key);
+              setNewDoctor(clinic.doctors[0] || "");
+              setShowAddModal(true);
+            }}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22] cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {locale === "ka" ? meta.entitySingularKa : `Add ${meta.entitySingularEn.toLowerCase()}`}
+          </button>
+          <button
+            onClick={handleDownloadTemplate}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-transparent px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {t.actions.downloadTemplate}
+          </button>
+          <button
+            onClick={handleDemoBatchImport}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-transparent px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA] cursor-pointer"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+            {locale === "ka" ? "+4 დემო ჩანაწერი" : "Load +4 demo rows"}
+          </button>
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            {t.actions.uploadCsv}
+          </button>
+        </div>
       </div>
 
-      {/* Filters & Search */}
+      {importNotice && (
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-300">
+          {importNotice}
+        </div>
+      )}
+
+      {/* Search & Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={locale === "ka" ? "ძებნა სახელით, შეთავაზებით..." : "Search name, item, specialist..."}
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 outline-none focus:border-teal-500"
+            className="w-full rounded-lg border border-white/[0.08] bg-[#111113] py-2 pl-9 pr-3 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-white/[0.2] focus:outline-none"
           />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1">
           {(["all", "pending", "needs_approval", "in_sequence", "replied", "escalated", "booked"] as const).map(
             (st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`btn-press rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
                   statusFilter === st
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "border border-white/[0.16] bg-[#18181B] text-[#FAFAFA]"
+                    : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
                 }`}
               >
                 {st === "all"
@@ -255,37 +247,43 @@ export function PipelineView({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      {/* Hairline Data Table */}
+      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-white/[0.08] bg-[#09090B]/60 text-[#71717A]">
               <tr>
-                <th className="px-4 py-3">{locale === "ka" ? meta.entitySingularKa : meta.entitySingularEn}</th>
-                <th className="px-4 py-3">{locale === "ka" ? meta.planLabelKa : meta.planLabelEn}</th>
-                <th className="px-4 py-3">{locale === "ka" ? "თანხა" : "Value"}</th>
-                <th className="px-4 py-3">{locale === "ka" ? "კამპანიის ეტაპი" : "Cadence Step"}</th>
-                <th className="px-4 py-3">{locale === "ka" ? "სტატუსი" : "Status"}</th>
-                <th className="px-4 py-3 text-right">{locale === "ka" ? "მოქმედება" : "Action"}</th>
+                <th className="px-4 py-3 font-medium">
+                  {locale === "ka" ? meta.entitySingularKa : meta.entitySingularEn}
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  {locale === "ka" ? meta.planLabelKa : meta.planLabelEn}
+                </th>
+                <th className="px-4 py-3 font-medium">{locale === "ka" ? "თანხა" : "Value"}</th>
+                <th className="px-4 py-3 font-medium">{locale === "ka" ? "ეტაპი" : "Cadence"}</th>
+                <th className="px-4 py-3 font-medium">{locale === "ka" ? "სტატუსი" : "Status"}</th>
+                <th className="px-4 py-3 text-right font-medium">
+                  {locale === "ka" ? "მოქმედება" : "Action"}
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {filtered.map((plan) => (
-                <tr key={plan.id} className="transition hover:bg-slate-50/70">
+                <tr key={plan.id} className="transition-colors hover:bg-white/[0.02]">
                   <td className="px-4 py-3.5">
-                    <div className="font-semibold text-slate-900">{plan.patientName}</div>
-                    <div className="text-xs text-slate-500">{plan.phone}</div>
+                    <div className="font-medium text-[#FAFAFA]">{plan.patientName}</div>
+                    <div className="font-mono-num mt-0.5 text-[11px] text-[#71717A]">{plan.phone}</div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <div className="font-medium text-slate-800">{plan.procedure}</div>
-                    <div className="text-xs text-slate-500">
-                      {plan.doctorName} •{" "}
+                    <div className="text-[#FAFAFA]">{plan.procedure}</div>
+                    <div className="mt-0.5 text-[11px] text-[#71717A]">
+                      {plan.doctorName} —{" "}
                       {locale === "ka"
                         ? `${plan.daysSinceConsult} დღის წინ`
                         : `${plan.daysSinceConsult}d elapsed`}
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 font-bold text-slate-900">
+                  <td className="font-mono-num px-4 py-3.5 font-semibold text-[#FAFAFA]">
                     {clinic.currency}
                     {plan.planValue.toLocaleString()}
                   </td>
@@ -294,31 +292,29 @@ export function PipelineView({
                       {[1, 2, 3].map((s) => (
                         <span
                           key={s}
-                          className={`h-2 w-6 rounded-full ${
-                            plan.sequenceStep >= s ? "bg-teal-600" : "bg-slate-200"
+                          className={`h-1 w-5 rounded-full ${
+                            plan.sequenceStep >= s ? "bg-emerald-500" : "bg-white/[0.1]"
                           }`}
                         />
                       ))}
-                      <span className="ml-1.5 text-[11px] font-semibold text-slate-500">
+                      <span className="font-mono-num ml-1.5 text-[11px] text-[#71717A]">
                         {plan.sequenceStep}/3
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-500">
+                    <div className="mt-1 text-[11px] text-[#71717A]">
                       {t.objection[plan.predictedObjection]}
                     </div>
                   </td>
                   <td className="px-4 py-3.5">
                     <span
-                      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                         STATUS_BADGE[plan.status]
                       }`}
                     >
                       {t.status[plan.status]}
                     </span>
                     {plan.bookedSlot && (
-                      <div className="mt-1 text-[11px] font-medium text-emerald-700">
-                        {plan.bookedSlot}
-                      </div>
+                      <div className="mt-1 text-[11px] text-emerald-400">{plan.bookedSlot}</div>
                     )}
                   </td>
                   <td className="px-4 py-3.5 text-right">
@@ -326,18 +322,18 @@ export function PipelineView({
                       {plan.status === "pending" && (
                         <button
                           onClick={() => onGenerateDraft(plan.id, 1)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-800 cursor-pointer"
+                          className="btn-press inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-2.5 py-1.5 text-[11px] font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <Sparkles className="h-3 w-3" />
                           {t.actions.generateDraft}
                         </button>
                       )}
                       {plan.status === "needs_approval" && (
                         <button
                           onClick={onOpenApproval}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
+                          className="btn-press inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-400 hover:bg-amber-500/20 cursor-pointer"
                         >
-                          {locale === "ka" ? "რიგში ნახვა" : "Review Draft"}
+                          {locale === "ka" ? "რიგში ნახვა" : "Review draft"}
                         </button>
                       )}
                       {plan.status === "in_sequence" && plan.sequenceStep < 3 && (
@@ -345,9 +341,8 @@ export function PipelineView({
                           onClick={() =>
                             onGenerateDraft(plan.id, (plan.sequenceStep + 1) as 2 | 3)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100 cursor-pointer"
+                          className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#18181B] px-2.5 py-1.5 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.2] cursor-pointer"
                         >
-                          <Sparkles className="h-3 w-3" />
                           {locale === "ka"
                             ? `ნაბიჯი ${plan.sequenceStep + 1}`
                             : `Step ${plan.sequenceStep + 1}`}
@@ -358,9 +353,9 @@ export function PipelineView({
                       ) && (
                         <button
                           onClick={() => onOpenChat(plan.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                          className="btn-press inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#18181B] px-2.5 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA] cursor-pointer"
                         >
-                          <MessageSquare className="h-3.5 w-3.5" />
+                          <MessageSquare className="h-3 w-3" />
                           {t.actions.openChat}
                         </button>
                       )}
@@ -373,65 +368,65 @@ export function PipelineView({
         </div>
       </div>
 
-      {/* Manual Add Modal */}
+      {/* Dark Precision Add Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl border border-white/[0.12] bg-[#111113] p-6">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">
                 {locale === "ka"
                   ? `ახალი ჩანაწერის დამატება (${meta.badgeKa})`
-                  : `Add Dormant ${meta.entitySingularEn} (${meta.badgeEn})`}
+                  : `Add dormant ${meta.entitySingularEn.toLowerCase()} (${meta.badgeEn})`}
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-md p-1 text-[#71717A] hover:bg-white/[0.06] hover:text-[#FAFAFA] cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={handleManualAddSubmit} className="mt-4 space-y-3.5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? `${meta.entitySingularKa} *` : `${meta.entitySingularEn} Name *`}
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
+                    {locale === "ka" ? `${meta.entitySingularKa} *` : `${meta.entitySingularEn} name *`}
                   </label>
                   <input
                     required
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
                     {locale === "ka" ? "WhatsApp / ტელეფონი *" : "WhatsApp / Phone *"}
                   </label>
                   <input
                     required
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="font-mono-num mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-medium text-[#A1A1AA]">
                   {locale === "ka" ? `${meta.planLabelKa} *` : `${meta.planLabelEn} *`}
                 </label>
                 <input
                   required
                   value={newProc}
                   onChange={(e) => setNewProc(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                  className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
                     {locale === "ka" ? `თანხა (${clinic.currency})` : `Value (${clinic.currency})`}
                   </label>
                   <input
@@ -439,29 +434,29 @@ export function PipelineView({
                     min={100}
                     value={newAmount}
                     onChange={(e) => setNewAmount(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="font-mono-num mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? "გასული დღეები" : "Days Elapsed"}
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
+                    {locale === "ka" ? "გასული დღეები" : "Days elapsed"}
                   </label>
                   <input
                     type="number"
                     min={1}
                     value={newDays}
                     onChange={(e) => setNewDays(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="font-mono-num mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
                     {locale === "ka" ? "კატეგორია" : "Category"}
                   </label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   >
                     {meta.categories.map((cat) => (
                       <option key={cat.key} value={cat.key}>
@@ -474,13 +469,13 @@ export function PipelineView({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
                     {locale === "ka" ? meta.providerLabelKa : meta.providerLabelEn}
                   </label>
                   <select
                     value={newDoctor}
                     onChange={(e) => setNewDoctor(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   >
                     {clinic.doctors.map((d) => (
                       <option key={d} value={d}>
@@ -490,13 +485,13 @@ export function PipelineView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? "სავარაუდო ბარიერი" : "Likely Objection"}
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
+                    {locale === "ka" ? "სავარაუდო ბარიერი" : "Likely objection"}
                   </label>
                   <select
                     value={newObjection}
                     onChange={(e) => setNewObjection(e.target.value as ObjectionType)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500"
+                    className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
                   >
                     <option value="price">{t.objection.price}</option>
                     <option value="fear">{t.objection.fear}</option>
@@ -506,19 +501,19 @@ export function PipelineView({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-3">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="btn-press rounded-lg border border-white/[0.1] px-4 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
                 >
                   {locale === "ka" ? "გაუქმება" : "Cancel"}
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                  className="btn-press rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
                 >
-                  {locale === "ka" ? "ბაზაში დამატება" : "Add to Pipeline"}
+                  {locale === "ka" ? "ბაზაში დამატება" : "Add to pipeline"}
                 </button>
               </div>
             </form>

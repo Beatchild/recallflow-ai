@@ -611,9 +611,9 @@ export const COPY = {
     autopilot: "ავტოპილოტი",
     kpi: {
       pipeline: "გაჩერებული ბაზა",
-      pipelineSub: "დაუსრულებელი მკურნალობის გეგმები",
+      pipelineSub: "დაუსრულებელი ჩანაწერები",
       recovered: "დაბრუნებული შემოსავალი",
-      recoveredSub: "ხელახლა ჩაწერილი პაციენტებიდან",
+      recoveredSub: "დაბრუნებული ჯავშნებიდან",
       booked: "დაბრუნებული ვიზიტები",
       bookedSub: "მაღალჩეკიანი პროცედურები",
       escalations: "ექიმის ესკალაცია",
@@ -624,8 +624,8 @@ export const COPY = {
       needs_approval: "დასადასტურებელია",
       in_sequence: "კამპანიაშია",
       replied: "უპასუხა",
-      escalated: "ექიმთან ესკალაცია",
-      booked: "ჩაეწერა ✓",
+      escalated: "ესკალაცია",
+      booked: "ჩაეწერა",
       opted_out: "უარი თქვა",
     },
     objection: {
@@ -680,7 +680,7 @@ export const COPY = {
       in_sequence: "In Sequence",
       replied: "Replied",
       escalated: "Escalated",
-      booked: "Booked ✓",
+      booked: "Booked",
       opted_out: "Opted Out",
     },
     objection: {

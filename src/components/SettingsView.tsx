@@ -7,6 +7,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  ShieldAlert,
   ShieldCheck,
   Smartphone,
   Webhook,
@@ -96,120 +97,118 @@ export function SettingsView({
 
   return (
     <form onSubmit={handleSave} className="max-w-4xl space-y-6">
-      {/* Organization Identity & Verified Terms */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+      {/* Organization Rules */}
+      <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-6">
+        <div className="flex items-start gap-3 border-b border-white/[0.08] pb-5">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-[#FAFAFA]">
               {locale === "ka"
-                ? `${meta.badgeKa} — ვერიფიცირებული წესები (AI Knowledge & Price Lock)`
-                : `${meta.badgeEn} — Verified Rules (AI Knowledge & Price Lock)`}
-            </h3>
-            <p className="text-xs text-slate-500">
+                ? `${meta.badgeKa} — ვერიფიცირებული წესები და ფასის ლოქი`
+                : `${meta.badgeEn} — Verified terms and price lock`}
+            </h2>
+            <p className="mt-0.5 text-xs text-[#71717A]">
               {locale === "ka"
                 ? "AI იყენებს მხოლოდ აქ მითითებულ პირობებს — ფასდაკლებას ან აკრძალულ დაპირებას არასდროს იგონებს."
-                : "AI strictly cites only verified terms below — zero unauthorized discounts or liability promises."}
+                : "AI strictly cites verified parameters below — zero unauthorized discounts or liability claims."}
             </p>
           </div>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {locale === "ka" ? "ორგანიზაციის დასახელება" : "Organization Name"}
+            <label className="block text-xs font-medium text-[#A1A1AA]">
+              {locale === "ka" ? "ორგანიზაციის დასახელება" : "Organization name"}
             </label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-500"
+              className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {locale === "ka" ? "ქალაქი / მდებარეობა" : "City / Location"}
+            <label className="block text-xs font-medium text-[#A1A1AA]">
+              {locale === "ka" ? "ქალაქი / მდებარეობა" : "Location"}
             </label>
             <input
               value={form.city}
               onChange={(e) => setForm({ ...form, city: e.target.value })}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-500"
+              className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-medium text-[#A1A1AA]">
               {locale === "ka"
                 ? "ვერიფიცირებული განვადების / გადახდის პირობა"
-                : "Verified Financing / Payment Plan Terms"}
+                : "Verified financing / payment terms"}
             </label>
             <input
               value={form.financingTerms}
               onChange={(e) => setForm({ ...form, financingTerms: e.target.value })}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-500"
+              className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-medium text-[#A1A1AA]">
               {locale === "ka"
-                ? "თავისუფალი ფანჯრები ამ კვირაში (მძიმით)"
-                : "Open Slots This Week (comma-separated)"}
+                ? "თავისუფალი ფანჯრები (მძიმით)"
+                : "Open calendar slots (comma-separated)"}
             </label>
             <input
               value={slotsText}
               onChange={(e) => setSlotsText(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-500"
+              className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {locale === "ka" ? "AI კომუნიკაციის ტონი" : "AI Communication Tone"}
+            <label className="block text-xs font-medium text-[#A1A1AA]">
+              {locale === "ka" ? "კომუნიკაციის ტონი" : "AI tone"}
             </label>
             <select
               value={form.tone || "warm"}
               onChange={(e) => setForm({ ...form, tone: e.target.value as ClinicProfile["tone"] })}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-500"
+              className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2 text-sm text-[#FAFAFA] focus:border-emerald-500/60 focus:outline-none"
             >
-              <option value="warm">{locale === "ka" ? "თბილი და ზრუნავი" : "Warm & Empathetic"}</option>
-              <option value="concise">{locale === "ka" ? "მოკლე და საქმიანი" : "Concise & Direct"}</option>
-              <option value="executive">{locale === "ka" ? "პრემიუმ / კონსიერჟი" : "Premium Concierge"}</option>
+              <option value="warm">{locale === "ka" ? "თბილი და ზრუნავი" : "Warm & empathetic"}</option>
+              <option value="concise">{locale === "ka" ? "მოკლე და საქმიანი" : "Concise & direct"}</option>
+              <option value="executive">{locale === "ka" ? "პრემიუმ კონსიერჟი" : "Executive concierge"}</option>
             </select>
           </div>
         </div>
 
-        {/* Specialists List */}
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <label className="block text-xs font-semibold text-slate-700">
+        {/* Specialists */}
+        <div className="mt-5 border-t border-white/[0.08] pt-5">
+          <label className="block text-xs font-medium text-[#A1A1AA]">
             {locale === "ka" ? `${meta.providerLabelKa}ები` : `${meta.providerLabelEn}s`}
           </label>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {form.doctors.map((doc) => (
               <span
                 key={doc}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#18181B] px-2.5 py-1 text-xs font-medium text-[#FAFAFA]"
               >
                 {doc}
                 <button
                   type="button"
                   onClick={() => removeDoctor(doc)}
-                  className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                  className="text-[#71717A] hover:text-rose-400 cursor-pointer"
                 >
                   <X className="h-3 w-3" />
                 </button>
               </span>
             ))}
           </div>
-          <div className="mt-2.5 flex gap-2">
+          <div className="mt-3 flex gap-2">
             <input
               value={newDoctor}
               onChange={(e) => setNewDoctor(e.target.value)}
               placeholder={locale === "ka" ? "დაამატე სპეციალისტი..." : "Add specialist..."}
-              className="max-w-xs flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs outline-none focus:border-teal-500"
+              className="max-w-xs flex-1 rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-1.5 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
             />
             <button
               type="button"
               onClick={addDoctor}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+              className="btn-press inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#18181B] px-3 py-1.5 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               {locale === "ka" ? "დამატება" : "Add"}
@@ -218,20 +217,22 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* 3-Step Cadence Overview */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h4 className="text-sm font-bold text-slate-900">
-          {locale === "ka"
-            ? "3-ნაბიჯიანი ავტომატური კადენსი (დღე 1 → დღე 4 → დღე 10)"
-            : "3-Step Automated Follow-Up Cadence (Day 1 → Day 4 → Day 10)"}
-        </h4>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* 3-Step Cadence Grid */}
+      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+        <div className="border-b border-white/[0.08] px-6 py-4">
+          <h3 className="text-sm font-semibold text-[#FAFAFA]">
+            {locale === "ka"
+              ? "3-ნაბიჯიანი ავტომატური კადენსი"
+              : "3-step automated follow-up cadence"}
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 divide-y divide-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {(form.sequenceCadence || []).map((step) => (
-            <div key={step.step} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-              <div className="text-xs font-bold text-teal-800">
+            <div key={step.step} className="p-5">
+              <div className="font-mono-num text-xs font-medium text-emerald-400">
                 {locale === "ka" ? step.labelKa : step.labelEn}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
                 {locale === "ka" ? step.goalKa : step.goalEn}
               </p>
             </div>
@@ -240,117 +241,116 @@ export function SettingsView({
       </div>
 
       {/* Hard Guardrails */}
-      <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-6">
-        <h4 className="text-sm font-bold text-rose-900">
-          {locale === "ka"
-            ? `მკაცრი აკრძალვები (${meta.escalationLabelKa})`
-            : `Hard Domain Guardrails (${meta.escalationLabelEn})`}
-        </h4>
-        <div className="mt-3 flex flex-wrap gap-2">
+      <div className="rounded-xl border border-rose-500/25 bg-[#111113] p-6">
+        <div className="flex items-center gap-2">
+          <ShieldAlert className="h-4 w-4 text-rose-400" />
+          <h3 className="text-sm font-semibold text-[#FAFAFA]">
+            {locale === "ka"
+              ? `მკაცრი აკრძალვები (${meta.escalationLabelKa})`
+              : `Hard deterministic guardrails (${meta.escalationLabelEn})`}
+          </h3>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
           {form.forbiddenTopics.map((topic) => (
             <span
               key={topic}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800"
+              className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300"
             >
-              ✕ {topic}
+              {topic}
               <button
                 type="button"
                 onClick={() => removeTopic(topic)}
-                className="text-rose-400 hover:text-rose-700 cursor-pointer"
+                className="text-rose-400/70 hover:text-rose-200 cursor-pointer"
               >
                 <X className="h-3 w-3" />
               </button>
             </span>
           ))}
         </div>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-4 flex gap-2">
           <input
             value={newTopic}
             onChange={(e) => setNewTopic(e.target.value)}
             placeholder={locale === "ka" ? "დაამატე აკრძალული თემა..." : "Add forbidden topic..."}
-            className="max-w-md flex-1 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-rose-400"
+            className="max-w-md flex-1 rounded-lg border border-white/[0.1] bg-[#09090B] px-3 py-1.5 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-rose-500/50 focus:outline-none"
           />
           <button
             type="button"
             onClick={addTopic}
-            className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+            className="btn-press inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/25 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
-            {locale === "ka" ? "დამატება" : "Add Rule"}
+            {locale === "ka" ? "წესის დამატება" : "Add rule"}
           </button>
         </div>
       </div>
 
-      {/* Live Infrastructure */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h4 className="text-sm font-bold text-slate-900">
-          {locale === "ka" ? "ინტეგრაციები და სისტემის სტატუსი" : "Live Integrations & System Status"}
-        </h4>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 p-3.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-              <Smartphone className="h-4 w-4 text-emerald-600" />
+      {/* Infrastructure Telemetry */}
+      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
+          <h3 className="text-sm font-semibold text-[#FAFAFA]">
+            {locale === "ka" ? "ინფრასტრუქტურა და ინტეგრაციები" : "Infrastructure & integrations"}
+          </h3>
+          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {locale === "ka" ? "6 იზოლირებული სივრცე" : "6 isolated workspaces"}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 divide-y divide-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-5">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
+              <Smartphone className="h-4 w-4 text-emerald-400" />
               WhatsApp Cloud API
             </div>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1.5 text-xs text-[#71717A]">
               {sysStatus?.whatsappConfigured
-                ? locale === "ka"
-                  ? "დაკავშირებულია (Live Meta)"
-                  : "Connected (Live Meta)"
+                ? "Connected (Live Meta)"
                 : locale === "ka"
-                ? "სიმულაციის რეჟიმი (.env-ით ჩართვადი)"
-                : "Sandbox Mode (ready via .env)"}
+                ? "სიმულაციის რეჟიმი (.env)"
+                : "Sandbox mode (.env ready)"}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 p-3.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-              <Cpu className="h-4 w-4 text-teal-600" />
-              AI Guardrail Engine
+          <div className="p-5">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
+              <Cpu className="h-4 w-4 text-[#A1A1AA]" />
+              Guardrail Engine
             </div>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1.5 text-xs text-[#71717A]">
               {sysStatus?.geminiConfigured
                 ? "Live Gemini 2.5 Flash"
                 : sysStatus?.openaiConfigured
                 ? "Live OpenAI GPT-4o-mini"
                 : locale === "ka"
-                ? "ჩაშენებული 3-ინდუსტრიის ძრავა"
-                : "Built-In 3-Industry Guardrails"}
+                ? "დეტერმინისტული 3-დარგის ძრავა"
+                : "Deterministic 3-industry gates"}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 p-3.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-              <Webhook className="h-4 w-4 text-indigo-600" />
+          <div className="p-5">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
+              <Webhook className="h-4 w-4 text-[#A1A1AA]" />
               Inbound Webhook
             </div>
-            <p className="mt-1 font-mono text-[11px] text-slate-600">
+            <p className="font-mono-num mt-1.5 text-[11px] text-[#A1A1AA]">
               {sysStatus?.webhookPath || "/api/whatsapp/webhook"}
             </p>
           </div>
         </div>
-        <div className="mt-3 flex items-center gap-2 text-xs text-emerald-700">
-          <CheckCircle2 className="h-4 w-4" />
-          <span>
-            {locale === "ka"
-              ? "6 იზოლირებული სივრცე (3 ინდუსტრია × 2 ბაზარი) აქტიურია და ინახება სერვერზე."
-              : "6 isolated workspaces (3 industries × 2 markets) active with server persistence."}
-          </span>
-        </div>
       </div>
 
-      {/* Actions */}
+      {/* Footer Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onResetDemo}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 cursor-pointer"
+          className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-4 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA] cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          {locale === "ka" ? "დემო მონაცემების განულება" : "Reset Demo Data"}
+          {locale === "ka" ? "დემო მონაცემების განულება" : "Reset demo data"}
         </button>
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 cursor-pointer"
+          className="btn-press inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-xs font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
         >
           <Save className="h-4 w-4" />
           {saved ? t.actions.saved : t.actions.saveSettings}

@@ -4,15 +4,17 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  ArrowUpRight,
   Building2,
-  Calculator,
   Car,
+  CheckCircle2,
   ClipboardCheck,
   FileSpreadsheet,
   Globe,
   LayoutDashboard,
   MessageSquareText,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
@@ -166,8 +168,8 @@ export default function HomePage() {
       id: `log-${Date.now()}`,
       timestamp: nowTime(),
       type: "settings",
-      title: locale === "ka" ? "გარდრეილები განახლდა" : "Guardrails Updated",
-      detail: `${updated.name} • ${updated.approvalMode}`,
+      title: locale === "ka" ? "გარდრეილები განახლდა" : "Guardrails updated",
+      detail: `${updated.name} — ${updated.approvalMode}`,
     };
 
     setWorkspaces((prev) => {
@@ -209,7 +211,7 @@ export default function HomePage() {
       title:
         locale === "ka"
           ? `დაემატა ${newPlans.length} ჩანაწერი`
-          : `Imported ${newPlans.length} Dormant Record(s)`,
+          : `Imported ${newPlans.length} dormant record(s)`,
       detail: `${clinic.currency}${totalVal.toLocaleString()} ${
         locale === "ka" ? "ჯამური პოტენციალი" : "pipeline added"
       }`,
@@ -257,14 +259,14 @@ export default function HomePage() {
           title:
             locale === "ka"
               ? `ავტოპილოტი: ნაბიჯი ${stepNumber}/3 გაიგზავნა`
-              : `Autopilot: Step ${stepNumber}/3 Sent`,
+              : `Autopilot: Step ${stepNumber}/3 sent`,
           detail: `${target.patientName} (${clinic.currency}${target.planValue.toLocaleString()})`,
         }
       );
       showToast(
         locale === "ka"
-          ? "ავტოპილოტი: მესიჯი გაიგზავნა WhatsApp-ში"
-          : "Autopilot: Message sent via WhatsApp"
+          ? "ავტოპილოტი: მესიჯი გაიგზავნა WhatsApp-ით"
+          : "Autopilot: Message dispatched via WhatsApp"
       );
       return;
     }
@@ -284,7 +286,7 @@ export default function HomePage() {
     showToast(
       locale === "ka"
         ? `ნაბიჯი ${stepNumber}/3 დაემატა დადასტურების რიგში`
-        : `Step ${stepNumber}/3 draft added to Approval Queue`
+        : `Step ${stepNumber}/3 draft queued for approval`
     );
   };
 
@@ -317,15 +319,15 @@ export default function HomePage() {
         }),
       {
         type: "approved",
-        title: locale === "ka" ? "მესიჯი დადასტურდა და გაიგზავნა" : "Draft Approved & Sent",
-        detail: `${target.patientName} • ${target.procedure}`,
+        title: locale === "ka" ? "მესიჯი დადასტურდა და გაიგზავნა" : "Draft approved and sent",
+        detail: `${target.patientName} — ${target.procedure}`,
       }
     );
     setSelectedPlanId(planId);
     showToast(
       locale === "ka"
-        ? "დადასტურებულია და გაიგზავნა WhatsApp-ში!"
-        : "Approved & sent via WhatsApp!"
+        ? "დადასტურებულია და გაიგზავნა WhatsApp-ით"
+        : "Approved and sent via WhatsApp"
     );
   };
 
@@ -359,14 +361,14 @@ export default function HomePage() {
         title:
           locale === "ka"
             ? `რიგის ${count} მესიჯი დადასტურდა`
-            : `Bulk Approved ${count} Drafts`,
+            : `Bulk approved ${count} drafts`,
         detail: locale === "ka" ? "გაიგზავნა WhatsApp-ით" : "Dispatched via WhatsApp",
       }
     );
     showToast(
       locale === "ka"
-        ? "რიგის ყველა მესიჯი გაიგზავნა!"
-        : "All queued drafts approved & sent!"
+        ? "რიგის ყველა მესიჯი გაიგზავნა"
+        : "All queued drafts approved and sent"
     );
   };
 
@@ -420,7 +422,7 @@ export default function HomePage() {
       data.newStatus === "booked"
         ? {
             type: "booked",
-            title: locale === "ka" ? "ჯავშანი დაბრუნდა კალენდარში" : "Booking Confirmed",
+            title: locale === "ka" ? "ჯავშანი დაბრუნდა კალენდარში" : "Booking confirmed",
             detail: `${targetPlan.patientName} — ${data.bookedSlot || clinic.availableSlots[0]}`,
             amountImpact: targetPlan.planValue,
           }
@@ -430,13 +432,13 @@ export default function HomePage() {
             title:
               locale === "ka"
                 ? `${meta.escalationLabelKa} გააქტიურდა`
-                : `${meta.escalationLabelEn} Triggered`,
+                : `${meta.escalationLabelEn} triggered`,
             detail: data.escalationSummary || targetPlan.patientName,
           }
         : data.newStatus === "opted_out"
         ? {
             type: "opted_out",
-            title: locale === "ka" ? "შეტყობინებები შეწყდა (Opt-Out)" : "Opt-Out Processed",
+            title: locale === "ka" ? "შეტყობინებები შეწყდა" : "Opt-out processed",
             detail: targetPlan.patientName,
           }
         : undefined;
@@ -472,15 +474,15 @@ export default function HomePage() {
     if (data.newStatus === "booked") {
       showToast(
         locale === "ka"
-          ? `🎉 დაიჯავშნა! +${clinic.currency}${targetPlan.planValue.toLocaleString()} დაემატა დაბრუნებულ შემოსავალს`
-          : `🎉 Booked! +${clinic.currency}${targetPlan.planValue.toLocaleString()} added to Recovered Revenue`,
+          ? `დაიჯავშნა: +${clinic.currency}${targetPlan.planValue.toLocaleString()} დაემატა დაბრუნებულ შემოსავალს`
+          : `Booked: +${clinic.currency}${targetPlan.planValue.toLocaleString()} added to recovered revenue`,
         "success"
       );
     } else if (data.newStatus === "escalated") {
       showToast(
         locale === "ka"
-          ? `🚨 გარდრეილი: AI შეჩერდა და გადაეცა ${targetPlan.doctorName}-ს`
-          : `🚨 Guardrail: AI paused & escalated to ${targetPlan.doctorName}`,
+          ? `გარდრეილი გააქტიურდა: AI შეჩერდა და გადაეცა ${targetPlan.doctorName}-ს`
+          : `Guardrail triggered: AI paused and escalated to ${targetPlan.doctorName}`,
         "alert"
       );
     }
@@ -534,7 +536,7 @@ export default function HomePage() {
       target
         ? {
             type: "booked",
-            title: locale === "ka" ? "ჯავშანი დადასტურდა" : "Booking Confirmed",
+            title: locale === "ka" ? "ჯავშანი დადასტურდა" : "Booking confirmed",
             detail: `${target.patientName} — ${target.procedure}`,
             amountImpact: target.planValue,
           }
@@ -543,8 +545,8 @@ export default function HomePage() {
     if (target) {
       showToast(
         locale === "ka"
-          ? `ჩაწერილია! +${clinic.currency}${target.planValue.toLocaleString()} დაემატა ROI-ს`
-          : `Marked booked! +${clinic.currency}${target.planValue.toLocaleString()} added to ROI`
+          ? `ჩაწერილია: +${clinic.currency}${target.planValue.toLocaleString()} დაემატა ROI-ს`
+          : `Marked booked: +${clinic.currency}${target.planValue.toLocaleString()} added to ROI`
       );
     }
   };
@@ -576,7 +578,7 @@ export default function HomePage() {
   }[] = [
     { key: "clinic", labelKa: "მედიცინა", labelEn: "Medical", icon: Stethoscope },
     { key: "auto", labelKa: "ავტო / EV", labelEn: "Auto / EV", icon: Car },
-    { key: "realestate", labelKa: "უძრავი ქონ.", labelEn: "Real Estate", icon: Building2 },
+    { key: "realestate", labelKa: "უძრავი", labelEn: "Realty", icon: Building2 },
   ];
 
   const navItems: {
@@ -589,7 +591,7 @@ export default function HomePage() {
     { key: "dashboard", label: t.nav.dashboard, icon: LayoutDashboard },
     {
       key: "pipeline",
-      label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant Pipeline",
+      label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant pipeline",
       icon: FileSpreadsheet,
     },
     {
@@ -614,29 +616,25 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Sidebar */}
-      <aside className="hidden w-72 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
-            <Activity className="h-5 w-5" />
+    <div className="flex min-h-screen bg-[#09090B] text-[#FAFAFA]">
+      {/* Left Precision Sidebar */}
+      <aside className="hidden w-[264px] shrink-0 flex-col border-r border-white/[0.08] bg-[#111113] lg:flex">
+        {/* Wordmark */}
+        <div className="flex h-14 items-center gap-2.5 border-b border-white/[0.08] px-4">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            <Activity className="h-4 w-4" />
           </div>
-          <div>
-            <div className="text-base font-extrabold tracking-tight text-slate-900">
-              RecallFlow <span className="text-teal-700">AI</span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-500">
-              {locale === "ka" ? meta.brandSubtitleKa : meta.brandSubtitleEn}
-            </div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-sm font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+              RecallFlow
+            </span>
+            <span className="font-mono-num text-[11px] text-[#71717A]">v2</span>
           </div>
         </div>
 
-        {/* 3-Industry Switcher */}
-        <div className="border-b border-slate-100 px-3 py-3">
-          <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            {locale === "ka" ? "ინდუსტრიის რეჟიმი (3-in-1)" : "Industry Vertical (3-in-1)"}
-          </div>
-          <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+        {/* 3-Industry Recessed Switcher */}
+        <div className="border-b border-white/[0.08] p-3">
+          <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.06] bg-[#09090B] p-1">
             {industryOptions.map((opt) => {
               const Icon = opt.icon;
               const active = industry === opt.key;
@@ -649,13 +647,13 @@ export default function HomePage() {
                     setSelectedPlanId(null);
                     setLastEngineLabel(null);
                   }}
-                  className={`flex flex-col items-center gap-1 rounded-lg px-1.5 py-2 text-[10px] font-bold transition cursor-pointer ${
+                  className={`btn-press flex flex-col items-center gap-1 rounded-md px-1.5 py-2 text-[11px] font-medium cursor-pointer ${
                     active
-                      ? "bg-teal-700 text-white shadow-xs"
-                      : "text-slate-600 hover:bg-white hover:text-slate-900"
+                      ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                      : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className={`h-3.5 w-3.5 ${active ? "text-emerald-400" : ""}`} />
                   <span className="truncate">{locale === "ka" ? opt.labelKa : opt.labelEn}</span>
                 </button>
               );
@@ -664,7 +662,7 @@ export default function HomePage() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-1 p-3">
+        <nav className="flex-1 space-y-0.5 p-2.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.key;
@@ -672,22 +670,22 @@ export default function HomePage() {
               <button
                 key={item.key}
                 onClick={() => setActiveTab(item.key)}
-                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                className={`btn-press flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium cursor-pointer ${
                   active
-                    ? "bg-teal-50 text-teal-900"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "border border-white/[0.08] bg-[#18181B] text-[#FAFAFA]"
+                    : "border border-transparent text-[#A1A1AA] hover:bg-white/[0.03] hover:text-[#FAFAFA]"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className={`h-4 w-4 ${active ? "text-teal-700" : "text-slate-400"}`} />
+                  <Icon className={`h-4 w-4 ${active ? "text-emerald-400" : "text-[#71717A]"}`} />
                   {item.label}
                 </span>
                 {item.badge && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    className={`font-mono-num rounded px-1.5 py-0.5 text-[11px] font-medium ${
                       item.badgeTone === "rose"
-                        ? "bg-rose-100 text-rose-700"
-                        : "bg-amber-100 text-amber-800"
+                        ? "border border-rose-500/30 bg-rose-500/15 text-rose-400"
+                        : "border border-amber-500/30 bg-amber-500/15 text-amber-400"
                     }`}
                   >
                     {item.badge}
@@ -700,48 +698,52 @@ export default function HomePage() {
           <div className="pt-3">
             <Link
               href={`/pitch?industry=${industry}&lang=${locale}`}
-              className="flex w-full items-center gap-2.5 rounded-xl border border-dashed border-teal-300 bg-teal-50/50 px-3.5 py-2.5 text-xs font-bold text-teal-900 transition hover:bg-teal-100/70"
+              className="btn-press flex w-full items-center justify-between rounded-lg border border-white/[0.08] bg-[#09090B] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA]"
             >
-              <Calculator className="h-4 w-4 text-teal-700" />
-              {t.actions.pitchPage}
+              <span>{t.actions.pitchPage}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#71717A]" />
             </Link>
           </div>
         </nav>
 
-        {/* Bottom Mode & Locale Switcher */}
-        <div className="space-y-3 border-t border-slate-100 p-4">
-          <div className="rounded-xl bg-slate-50 p-3">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-              <span>{t.modeLabel}</span>
-              <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
+        {/* Bottom Mode & Locale */}
+        <div className="space-y-2.5 border-t border-white/[0.08] p-3">
+          <div className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#09090B] px-3 py-2">
+            <div>
+              <div className="text-[11px] text-[#71717A]">{t.modeLabel}</div>
+              <div className="text-xs font-medium text-[#FAFAFA]">
+                {clinic.approvalMode === "approval_required" ? t.approvalRequired : t.autopilot}
+              </div>
             </div>
-            <div className="mt-1 text-xs font-bold text-slate-800">
-              {clinic.approvalMode === "approval_required" ? t.approvalRequired : t.autopilot}
-            </div>
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.06] bg-[#09090B] p-1">
             <button
               onClick={() => {
                 setLocale("ka");
                 setSelectedPlanId(null);
               }}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition cursor-pointer ${
-                locale === "ka" ? "bg-white text-teal-900 shadow-xs" : "text-slate-500"
+              className={`btn-press flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium cursor-pointer ${
+                locale === "ka"
+                  ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                  : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
               }`}
             >
-              <Globe className="h-3.5 w-3.5" /> ქართული (₾)
+              <Globe className="h-3 w-3" /> KA (₾)
             </button>
             <button
               onClick={() => {
                 setLocale("en");
                 setSelectedPlanId(null);
               }}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition cursor-pointer ${
-                locale === "en" ? "bg-white text-teal-900 shadow-xs" : "text-slate-500"
+              className={`btn-press flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium cursor-pointer ${
+                locale === "en"
+                  ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                  : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
               }`}
             >
-              <Globe className="h-3.5 w-3.5" /> Global ($)
+              <Globe className="h-3 w-3" /> Global ($)
             </button>
           </div>
         </div>
@@ -749,21 +751,19 @@ export default function HomePage() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-5 py-3.5 backdrop-blur-md">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold text-slate-900 sm:text-lg">{clinic.name}</h1>
-              <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-800 ring-1 ring-teal-200">
-                {locale === "ka" ? meta.badgeKa : meta.badgeEn}
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              {clinic.city} • {navItems.find((i) => i.key === activeTab)?.label}
-            </p>
+        {/* Minimal Hairline Header */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09090B]/90 px-5 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <h1 className="truncate text-sm font-semibold tracking-[-0.01em] text-[#FAFAFA]">
+              {clinic.name}
+            </h1>
+            <span className="hidden text-[#71717A] sm:inline">/</span>
+            <span className="hidden truncate text-xs text-[#A1A1AA] sm:inline">
+              {clinic.city}
+            </span>
           </div>
 
-          {/* Mobile Industry & Locale Controls */}
+          {/* Mobile Controls */}
           <div className="flex items-center gap-1.5 lg:hidden">
             <select
               value={industry}
@@ -771,7 +771,7 @@ export default function HomePage() {
                 setIndustry(e.target.value as Industry);
                 setSelectedPlanId(null);
               }}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700"
+              className="rounded-md border border-white/[0.12] bg-[#111113] px-2 py-1 text-xs font-medium text-[#FAFAFA]"
             >
               {industryOptions.map((o) => (
                 <option key={o.key} value={o.key}>
@@ -781,35 +781,37 @@ export default function HomePage() {
             </select>
             <button
               onClick={() => setLocale(locale === "ka" ? "en" : "ka")}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700"
+              className="rounded-md border border-white/[0.12] bg-[#111113] px-2 py-1 text-xs font-medium text-[#FAFAFA]"
             >
-              {locale === "ka" ? "EN ($)" : "KA (₾)"}
+              {locale === "ka" ? "EN" : "KA"}
             </button>
           </div>
 
-          <div className="hidden items-center gap-2.5 sm:flex">
+          <div className="hidden items-center gap-3 sm:flex">
             <Link
               href={`/pitch?industry=${industry}&lang=${locale}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="btn-press inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111113] px-2.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.16] hover:text-[#FAFAFA]"
             >
-              <Calculator className="h-3.5 w-3.5 text-teal-700" />
               {locale === "ka" ? "ROI კალკულატორი" : "ROI Calculator"}
+              <ArrowUpRight className="h-3 w-3" />
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {locale === "ka" ? "WhatsApp API აქტიურია" : "WhatsApp API Live"}
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111113] px-2.5 py-1.5 text-xs text-[#A1A1AA]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              {locale === "ka" ? "WhatsApp API" : "WhatsApp API"}
             </span>
           </div>
         </header>
 
         {/* Mobile Tabs Bar */}
-        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 lg:hidden">
+        <div className="flex gap-1 overflow-x-auto border-b border-white/[0.08] bg-[#111113] px-3 py-2 lg:hidden">
           {navItems.map((item) => (
             <button
               key={item.key}
               onClick={() => setActiveTab(item.key)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                activeTab === item.key ? "bg-teal-700 text-white" : "text-slate-600"
+              className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium ${
+                activeTab === item.key
+                  ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                  : "text-[#71717A]"
               }`}
             >
               {item.label}
@@ -817,21 +819,28 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Toast Notification */}
+        {/* Precision Toast */}
         {toast && (
           <div className="fixed bottom-5 right-5 z-50 max-w-md">
             <div
-              className={`rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${
-                toast.tone === "alert" ? "bg-rose-600" : "bg-slate-900"
+              className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium text-[#FAFAFA] ${
+                toast.tone === "alert"
+                  ? "border-rose-500/40 bg-[#18181B]"
+                  : "border-emerald-500/40 bg-[#18181B]"
               }`}
             >
-              {toast.text}
+              {toast.tone === "alert" ? (
+                <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              )}
+              <span>{toast.text}</span>
             </div>
           </div>
         )}
 
         {/* Active View */}
-        <main className="mx-auto w-full max-w-7xl flex-1 p-5 sm:p-6">
+        <main className="mx-auto w-full max-w-[1360px] flex-1 p-5 sm:p-6">
           {activeTab === "dashboard" && (
             <DashboardView
               industry={industry}

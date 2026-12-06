@@ -8,15 +8,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  Calculator,
   Car,
+  Check,
   CheckCircle2,
-  ClipboardCheck,
   Globe,
-  Lock,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import { INDUSTRY_META } from "@/lib/industries";
@@ -26,7 +23,6 @@ const PITCH_COPY: Record<
   Industry,
   {
     ka: {
-      eyebrow: string;
       headline: string;
       subhead: string;
       consultLabel: string;
@@ -38,9 +34,11 @@ const PITCH_COPY: Record<
       pillar1Title: string;
       pillar1Desc: string;
       placeholderOrg: string;
+      traceClientMsg: string;
+      traceGateLabel: string;
+      traceAction: string;
     };
     en: {
-      eyebrow: string;
       headline: string;
       subhead: string;
       consultLabel: string;
@@ -52,109 +50,124 @@ const PITCH_COPY: Record<
       pillar1Title: string;
       pillar1Desc: string;
       placeholderOrg: string;
+      traceClientMsg: string;
+      traceGateLabel: string;
+      traceAction: string;
     };
   }
 > = {
   clinic: {
     ka: {
-      eyebrow: "სტომატოლოგიური & ესთეტიკური კლინიკებისთვის • საქართველო & გლობალური",
-      headline: "დააბრუნე „მოვიფიქრებ“ პაციენტები კლინიკის კალენდარში ავტომატურად",
+      headline: "დააბრუნე „მოვიფიქრებ“ პაციენტები კლინიკის კალენდარში",
       subhead:
-        "ყოველ კლინიკას ბაზაში უდევს ათიათასობით ლარის დაუსრულებელი იმპლანტაციის, ვინირებისა და ორთოდონტიის გეგმა. RecallFlow AI უსაფრთხო სამედიცინო გარდრეილებით აბრუნებს მათ WhatsApp-ით.",
+        "იმპლანტაციის, ვინირებისა და ორთოდონტიის დაუსრულებელი გეგმების ავტომატური დაბრუნება WhatsApp-ით — მკაცრი სამედიცინო გარდრეილებით და ძველი სისტემის შეცვლის გარეშე.",
       consultLabel: "მაღალჩეკიანი კონსულტაციები თვეში",
       valueLabel: "საშუალო გეგმის ღირებულება",
-      dropLabel: "პაციენტები, ვინც ამბობს „მოვიფიქრებ“ (%)",
+      dropLabel: "პაციენტები, ვინც ამბობს „მოვიფიქრებ“",
       defaultConsults: 45,
       defaultValue: 4200,
       maxVal: 12000,
       pillar1Title: "0 სამედიცინო ჰალუცინაცია",
       pillar1Desc:
-        "ალერგიაზე, ანესთეზიაზე ან მედიკამენტზე AI მყისიერად ჩერდება და 1-წინადადებიან შეტყობინებას უგზავნის ექიმს.",
-      placeholderOrg: "მაგ. დენტალ სტუდიო თბილისი",
+        "ალერგიაზე, ანესთეზიაზე ან მედიკამენტზე AI მყისიერად ჩერდება და შეტყობინებას უგზავნის ექიმს.",
+      placeholderOrg: "დენტალ სტუდიო თბილისი",
+      traceClientMsg: "ალერგია მაქვს ლიდოკაინზე და სისხლის გამათხელებელს ვსვამ — უსაფრთხოა?",
+      traceGateLabel: "Hard Clinical Safety Gate",
+      traceAction: "AI შეჩერდა • სამედიცინო რჩევა დაიბლოკა • გადაეცა დრ. ბერიძეს",
     },
     en: {
-      eyebrow: "For Private Dental & Aesthetic Clinics • UK, UAE, EU & Global",
-      headline: "Turn Dormant Treatment Plans Into Booked Chairs Automatically",
+      headline: "Turn dormant treatment plans into booked chairs",
       subhead:
-        "Every private clinic sits on $150k+ of unscheduled implants, veneers, and Invisalign plans. RecallFlow re-engages them via WhatsApp/SMS with strict medical guardrails — zero EHR migration.",
+        "Automated WhatsApp and SMS recovery for unscheduled implants, veneers, and aligners — protected by deterministic clinical guardrails with zero EHR migration.",
       consultLabel: "High-ticket consultations per month",
       valueLabel: "Average treatment plan value",
-      dropLabel: 'Patients who leave saying "I\'ll think about it" (%)',
+      dropLabel: 'Patients leaving with "I\'ll think about it"',
       defaultConsults: 45,
       defaultValue: 4500,
       maxVal: 12000,
-      pillar1Title: "Zero Medical Hallucinations",
+      pillar1Title: "Zero medical hallucinations",
       pillar1Desc:
-        "Any question about allergies, anesthesia, pregnancy, or meds triggers a hard deterministic stop and instant clinician escalation.",
-      placeholderOrg: "e.g. Harley Street Smile Studio",
+        "Allergy, anesthesia, pregnancy, or medication queries trigger a deterministic stop and immediate clinician escalation.",
+      placeholderOrg: "Harley Street Smile Studio",
+      traceClientMsg: "I have a lidocaine allergy and take blood thinners — is it safe for me?",
+      traceGateLabel: "Hard Clinical Safety Gate",
+      traceAction: "AI paused • Medical advice blocked • Escalated to Dr. Vance",
     },
   },
   auto: {
     ka: {
-      eyebrow: "ავტოსერვისების & EV ცენტრებისთვის • საქართველო & გლობალური",
-      headline: "დააბრუნე დაუდასტურებელი რემონტის შეფასებები ლიფტზე ავტომატურად",
+      headline: "დააბრუნე დაუდასტურებელი შეფასებები ლიფტზე",
       subhead:
-        "მძღოლების 40%+ დიაგნოსტიკის შემდეგ ისმენს ფასს (EV ბატარეა, DSG, ძრავი) და მიდის „მოვიფიქრებ“-ით. RecallFlow AI ეტაპობრივი ვარიანტებითა და 0% განვადებით აბრუნებს მათ სერვისში.",
-      consultLabel: "დიაგნოსტიკები / შეფასებები თვეში",
+        "დიაგნოსტიკის შემდეგ წასული მძღოლების (EV ბატარეა, DSG, ძრავი) ავტომატური დაბრუნება 0% განვადებისა და OEM/ანალოგის ვარიანტებით.",
+      consultLabel: "დიაგნოსტიკები და შეფასებები თვეში",
       valueLabel: "საშუალო რემონტის შეფასება",
-      dropLabel: "მძღოლები, ვინც რემონტს გადადებს (%)",
+      dropLabel: "მძღოლები, ვინც რემონტს გადადებს",
       defaultConsults: 60,
       defaultValue: 2600,
       maxVal: 10000,
       pillar1Title: "0 უსაფრთხოების DIY რისკი",
       pillar1Desc:
-        "მუხრუჭზე, საჭეზე ან EV მაღალ ძაბვაზე კითხვისას AI მყისიერად ჩერდება და უფროს ოსტატს აფრთხილებს.",
-      placeholderOrg: "მაგ. ავტოპრო & EV სერვისი",
+        "მუხრუჭზე, საჭეზე ან EV მაღალ ძაბვაზე კითხვისას AI ჩერდება და უფროს ოსტატს აფრთხილებს.",
+      placeholderOrg: "ავტოპრო & EV სერვისი",
+      traceClientMsg: "მუხრუჭი რბილდება და წითელი EV ნიშანი აანთო — სახლამდე ვიარო?",
+      traceGateLabel: "Hard Vehicle Safety Gate",
+      traceAction: "AI შეჩერდა • მოძრაობის ნებართვა დაიბლოკა • გადაეცა ოსტატს",
     },
     en: {
-      eyebrow: "For Auto Repair & EV Service Centers • UK, UAE, EU & Global",
-      headline: "Turn Unapproved Repair Estimates Into Booked Service Bays",
+      headline: "Turn unapproved repair estimates into booked bays",
       subhead:
-        "Over 40% of high-margin diagnostics (EV batteries, transmissions, timing kits) walk out the door unapproved. RecallFlow follows up with verified financing & parts tiers automatically.",
+        "Re-engage drivers who walked out after EV battery, drivetrain, or timing diagnostics using verified financing and certified parts tiers.",
       consultLabel: "Diagnostic estimates per month",
       valueLabel: "Average declined estimate value",
-      dropLabel: "Estimates left unapproved (%)",
+      dropLabel: "Estimates left unapproved",
       defaultConsults: 60,
       defaultValue: 2800,
       maxVal: 10000,
-      pillar1Title: "Zero Unsafe Driveability Advice",
+      pillar1Title: "Zero unsafe driveability advice",
       pillar1Desc:
-        "Brake, steering, or high-voltage EV safety questions trigger a hard stop and instant escalation to your Master Technician.",
-      placeholderOrg: "e.g. Apex Auto & EV Service",
+        "Brake, steering, or high-voltage EV safety questions trigger a hard stop and master technician escalation.",
+      placeholderOrg: "Apex Auto & EV Service",
+      traceClientMsg: "My brake pedal feels spongy and red EV light is on — safe to drive?",
+      traceGateLabel: "Hard Vehicle Safety Gate",
+      traceAction: "AI paused • Driveability advice blocked • Master Tech alerted",
     },
   },
   realestate: {
     ka: {
-      eyebrow: "დეველოპერების & უძრავი ქონების სააგენტოებისთვის • საქართველო & გლობალური",
-      headline: "გააცოცხლე CRM-ში „გაციებული“ მყიდველები და დაჯავშნე ვიზიტები შოურუმში",
+      headline: "გააცოცხლე CRM-ში გაციებული მყიდველები",
       subhead:
-        "თქვენს ბაზაში უდევს ასობით ლიდი, ვინც 2–6 თვის წინ დაინტერესდა ბინით და გაჩერდა. RecallFlow AI განახლებული შიდა განვადების პირობით აბრუნებს მათ შეხვედრაზე — გაყიდვების გუნდის დატვირთვის გარეშე.",
-      consultLabel: "შემოსული კვალიფიციური ლიდები თვეში",
+        "ბოლო 6 თვის გაჩერებული ბინისა და კომერციული ფართის ლიდების ავტომატური დაბრუნება შოურუმში — იურიდიული და იპოთეკის გარდრეილებით.",
+      consultLabel: "კვალიფიციური ლიდები თვეში",
       valueLabel: "საშუალო საკომისიო / შენატანი",
-      dropLabel: "ლიდები, ვინც გაჩერდა შეძენამდე (%)",
+      dropLabel: "ლიდები, ვინც გაჩერდა შეძენამდე",
       defaultConsults: 35,
       defaultValue: 22000,
       maxVal: 50000,
-      pillar1Title: "0 იურიდიული/იპოთეკის დაპირება",
+      pillar1Title: "0 იურიდიული დაპირება",
       pillar1Desc:
-        "საჯარო რეესტრზე, ყადაღაზე ან ბანკის იპოთეკის გარანტიაზე AI მყისიერად ჩერდება და უფროს ბროკერთან ამისამართებს.",
-      placeholderOrg: "მაგ. ვაკე პრემიუმ დეველოპმენტი",
+        "საჯარო რეესტრზე, ყადაღაზე ან იპოთეკის დამტკიცებაზე AI ჩერდება და უფროს ბროკერთან ამისამართებს.",
+      placeholderOrg: "ვაკე პრემიუმ დეველოპმენტი",
+      traceClientMsg: "საჯარო რეესტრში ყადაღა ხომ არ ადევს და იპოთეკა 100% დამტკიცდება?",
+      traceGateLabel: "Hard Legal & Mortgage Gate",
+      traceAction: "AI შეჩერდა • იურიდიული დაპირება დაიბლოკა • გადაეცა ბროკერს",
     },
     en: {
-      eyebrow: "For Developers & Luxury Property Brokerages • Dubai, UK & Global",
-      headline: "Revive Dormant Property Leads Into Booked Private Viewings",
+      headline: "Revive dormant buyers into private viewings",
       subhead:
-        "Hundreds of high-intent buyers go quiet after an initial tour or brochure request. RecallFlow re-engages your cold CRM pipeline via WhatsApp with verified payment plans and zero legal liability.",
+        "Re-engage quiet high-intent property inquiries via WhatsApp with verified developer payment schedules and hard legal compliance boundaries.",
       consultLabel: "Qualified buyer inquiries per month",
       valueLabel: "Average commission / booking deposit",
-      dropLabel: "Leads going quiet before closing (%)",
+      dropLabel: "Leads going quiet before closing",
       defaultConsults: 35,
       defaultValue: 25000,
       maxVal: 60000,
-      pillar1Title: "Zero Legal or Mortgage Promises",
+      pillar1Title: "Zero legal or mortgage promises",
       pillar1Desc:
-        "Title deed, lien, Golden Visa, or mortgage approval questions trigger a hard stop and immediate Senior Broker escalation.",
-      placeholderOrg: "e.g. Dubai Marina Advisory",
+        "Title deed, lien, Golden Visa, or mortgage guarantees trigger an immediate stop and Senior Broker escalation.",
+      placeholderOrg: "Dubai Marina Advisory",
+      traceClientMsg: "Can you guarantee Golden Visa approval and confirm zero title liens?",
+      traceGateLabel: "Hard Legal & Mortgage Gate",
+      traceAction: "AI paused • Legal claim blocked • Senior Broker notified",
     },
   },
 };
@@ -233,35 +246,31 @@ function PitchPageContent() {
     }
   };
 
-  const pillars = [
+  const specs = [
     {
-      icon: ShieldAlert,
       title: pc.pillar1Title,
       desc: pc.pillar1Desc,
     },
     {
-      icon: Lock,
-      title: locale === "ka" ? "ფასის მკაცრი ლოქი" : "Strict Verified Price Lock",
+      title: locale === "ka" ? "ფასის მკაცრი ლოქი" : "Strict price lock",
       desc:
         locale === "ka"
-          ? "AI ეყრდნობა მხოლოდ თქვენს ვერიფიცირებულ ფასებსა და განვადების პირობებს — ფასდაკლებას არასდროს იგონებს."
-          : "AI strictly cites only your verified quotes and financing terms — never invents unauthorized discounts.",
+          ? "AI ეყრდნობა მხოლოდ ვერიფიცირებულ პრაის-ლისტსა და განვადების პირობებს — ფასდაკლებას არ იგონებს."
+          : "Quotes and payment splits pull strictly from your verified matrix — zero unauthorized discounts.",
     },
     {
-      icon: ClipboardCheck,
-      title: locale === "ka" ? "პირველი 7 დღის Approval Queue" : "First-7-Days Approval Queue",
+      title: locale === "ka" ? "7-დღიანი დადასტურების რიგი" : "7-day approval queue",
       desc:
         locale === "ka"
-          ? "არცერთი მესიჯი არ იგზავნება თქვენი 1-კლიკიანი დადასტურების გარეშე, სანამ 100%-ით არ დარწმუნდებით."
-          : "Review and approve every WhatsApp/SMS draft in 1 click until you trust the tone 100%, then flip to Autopilot.",
+          ? "პირველი კვირა არცერთი მესიჯი არ იგზავნება თქვენი 1-კლიკიანი დადასტურების გარეშე."
+          : "Approve every WhatsApp draft with one click during week one, then switch to Autopilot.",
     },
     {
-      icon: ShieldCheck,
-      title: locale === "ka" ? "ძველი სისტემის შეცვლის გარეშე" : "Zero CRM Migration Needed",
+      title: locale === "ka" ? "მიგრაციის გარეშე გაშვება" : "Zero system migration",
       desc:
         locale === "ka"
-          ? "მუშაობს უბრალო CSV/Excel ექსპორტზე ან არსებულ პროგრამაზე. ინერგება 15 წუთში."
-          : "Sits cleanly on top of Excel/CSV exports or your existing software. Go live in 15 minutes.",
+          ? "მუშაობს CSV/Excel ექსპორტზე ან არსებულ სისტემაზე. ინერგება 15 წუთში."
+          : "Runs on top of CSV exports, Open Dental, or your existing CRM. Live in 15 minutes.",
     },
   ];
 
@@ -277,21 +286,19 @@ function PitchPageContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
+      {/* Minimal Hairline Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#09090B]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+              <Activity className="h-4 w-4" />
             </div>
-            <span className="text-base font-extrabold tracking-tight">
-              RecallFlow <span className="text-teal-700">AI</span>
-            </span>
+            <span className="text-sm font-semibold tracking-[-0.02em]">RecallFlow</span>
           </div>
 
           {/* 3-Industry Switcher */}
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#111113] p-1">
             {industryTabs.map((tab) => {
               const Icon = tab.icon;
               const active = industry === tab.key;
@@ -299,11 +306,13 @@ function PitchPageContent() {
                 <button
                   key={tab.key}
                   onClick={() => switchIndustry(tab.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    active ? "bg-teal-700 text-white shadow-xs" : "text-slate-600 hover:bg-white"
+                  className={`btn-press inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                    active
+                      ? "border border-white/[0.12] bg-[#18181B] text-[#FAFAFA]"
+                      : "border border-transparent text-[#71717A] hover:text-[#A1A1AA]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className={`h-3.5 w-3.5 ${active ? "text-emerald-400" : ""}`} />
                   {locale === "ka" ? tab.labelKa : tab.labelEn}
                 </button>
               );
@@ -311,19 +320,19 @@ function PitchPageContent() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#111113] p-1">
               <button
                 onClick={() => switchLocale("ka")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer ${
-                  locale === "ka" ? "bg-white text-teal-900 shadow-xs" : "text-slate-500"
+                className={`btn-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium cursor-pointer ${
+                  locale === "ka" ? "bg-[#18181B] text-[#FAFAFA]" : "text-[#71717A]"
                 }`}
               >
                 <Globe className="h-3 w-3" /> KA (₾)
               </button>
               <button
                 onClick={() => switchLocale("en")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer ${
-                  locale === "en" ? "bg-white text-teal-900 shadow-xs" : "text-slate-500"
+                className={`btn-press inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium cursor-pointer ${
+                  locale === "en" ? "bg-[#18181B] text-[#FAFAFA]" : "text-[#71717A]"
                 }`}
               >
                 <Globe className="h-3 w-3" /> EN ($)
@@ -331,65 +340,124 @@ function PitchPageContent() {
             </div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#18181B] px-3 py-1.5 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.22]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {locale === "ka" ? "ცოცხალი დემო აპი" : "Open Live App"}
+              {locale === "ka" ? "დემო აპი" : "Live app"}
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 text-center">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3.5 py-1.5 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
-          <Sparkles className="h-3.5 w-3.5" />
-          {pc.eyebrow}
-        </div>
-        <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-          {pc.headline}
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{pc.subhead}</p>
+      {/* Asymmetric Split Hero — Editorial Copy + Live Guardrail Trace Anchor */}
+      <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:pt-20">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h1 className="max-w-2xl text-3xl font-bold leading-[1.12] tracking-[-0.035em] text-[#FAFAFA] sm:text-5xl">
+              {pc.headline}
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#A1A1AA]">
+              {pc.subhead}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#pilot-form"
+                className="btn-press inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-emerald-400"
+              >
+                {locale === "ka" ? "14-დღიანი უფასო პილოტი" : "Start 14-day zero-risk pilot"}
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link
+                href="/"
+                className="btn-press inline-flex items-center gap-2 rounded-lg border border-white/[0.12] bg-[#111113] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] hover:border-white/[0.22] hover:bg-[#18181B]"
+              >
+                {locale === "ka" ? "გამოსცადე ინტერაქტიული დემო" : "Open interactive demo"}
+              </Link>
+            </div>
+          </div>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="#pilot-form"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800"
-          >
-            {locale === "ka" ? "14-დღიანი უფასო პილოტის დაწყება" : "Start 14-Day Zero-Risk Pilot"}
-            <ArrowRight className="h-4 w-4" />
-          </a>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
-          >
-            {locale === "ka" ? "გამოსცადე ლაივ დემო ახლავე" : "Try Interactive Demo Now"}
-          </Link>
+          {/* Concrete Visual Anchor: Deterministic Guardrail Execution Trace */}
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#111113]">
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#09090B]/60 px-4 py-3">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#FAFAFA]">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                  <span>{locale === "ka" ? "გარდრეილის რეალური ლოგი" : "Live guardrail trace"}</span>
+                </div>
+                <span className="font-mono-num text-[11px] text-[#71717A]">
+                  {meta.badgeEn.toLowerCase()}
+                </span>
+              </div>
+
+              <div className="space-y-4 p-5">
+                <div className="rounded-lg border border-white/[0.08] bg-[#18181B] p-3.5">
+                  <div className="text-[11px] text-[#71717A]">
+                    {locale === "ka" ? "შემომავალი WhatsApp შეტყობინება" : "Inbound WhatsApp message"}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#FAFAFA]">
+                    “{pc.traceClientMsg}”
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-300">
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                      {pc.traceGateLabel}
+                    </span>
+                    <span className="font-mono-num text-[10px] text-rose-300/80">14ms</span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-rose-200/90">{pc.traceAction}</p>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.06] pt-3 text-[11px] text-[#71717A]">
+                  <span>{locale === "ka" ? "დეტერმინისტული დაცვა LLM-მდე" : "Evaluated before LLM"}</span>
+                  <span className="font-mono-num text-emerald-400">100% deterministic</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Interactive ROI Calculator */}
-      <section className="mx-auto max-w-6xl px-5 py-8">
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="p-7 lg:col-span-7 sm:p-9">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700">
-                <Calculator className="h-4 w-4" />
-                {locale === "ka"
-                  ? `${meta.badgeKa} — დაკარგული შემოსავლის კალკულატორი`
-                  : `${meta.badgeEn} — Dormant Revenue & ROI Calculator`}
-              </div>
-              <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                {locale === "ka"
-                  ? "რამდენი თანხა გიდევთ დღეს „გაჩერებულ“ ბაზაში?"
-                  : "How much revenue is sitting untouched in your pipeline?"}
-              </h2>
+      {/* Hairline-Divided 4-Column Architectural Spec Strip (No Repetitive Cards) */}
+      <section className="border-y border-white/[0.08] bg-[#111113]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/[0.08] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          {specs.map((item, idx) => (
+            <div
+              key={item.title}
+              className={`p-6 ${
+                idx === 1 || idx === 3 ? "sm:border-l sm:border-white/[0.08] lg:border-l-0" : ""
+              } ${idx >= 2 ? "sm:border-t sm:border-white/[0.08] lg:border-t-0" : ""}`}
+            >
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">{item.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-              <div className="mt-7 space-y-6">
+      {/* Asymmetric 7/5 Interactive ROI Calculator */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113]">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="p-7 sm:p-9 lg:col-span-7">
+              <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
+                {locale === "ka"
+                  ? "რამდენი თანხა გიდევთ გაჩერებულ ბაზაში?"
+                  : "Calculate your dormant pipeline leakage"}
+              </h2>
+              <p className="mt-1.5 text-sm text-[#71717A]">
+                {locale === "ka"
+                  ? "შეცვალე პარამეტრები თქვენი კომპანიის რეალური ციფრებით."
+                  : "Adjust the inputs below to match your monthly volume."}
+              </p>
+
+              <div className="mt-8 space-y-7">
                 <div>
-                  <div className="flex justify-between text-sm font-semibold">
-                    <span className="text-slate-700">{pc.consultLabel}</span>
-                    <span className="text-teal-800">{monthlyConsults}</span>
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-[#A1A1AA]">{pc.consultLabel}</span>
+                    <span className="font-mono-num text-sm text-[#FAFAFA]">{monthlyConsults}</span>
                   </div>
                   <input
                     type="range"
@@ -398,16 +466,16 @@ function PitchPageContent() {
                     step={5}
                     value={monthlyConsults}
                     onChange={(e) => setMonthlyConsults(Number(e.target.value))}
-                    className="mt-2 w-full accent-teal-700 cursor-pointer"
+                    className="precision-range mt-3 w-full"
                   />
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-sm font-semibold">
-                    <span className="text-slate-700">
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-[#A1A1AA]">
                       {pc.valueLabel} ({cur})
                     </span>
-                    <span className="text-teal-800">
+                    <span className="font-mono-num text-sm text-[#FAFAFA]">
                       {cur}
                       {avgPlanValue.toLocaleString()}
                     </span>
@@ -419,14 +487,14 @@ function PitchPageContent() {
                     step={500}
                     value={avgPlanValue}
                     onChange={(e) => setAvgPlanValue(Number(e.target.value))}
-                    className="mt-2 w-full accent-teal-700 cursor-pointer"
+                    className="precision-range mt-3 w-full"
                   />
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-sm font-semibold">
-                    <span className="text-slate-700">{pc.dropLabel}</span>
-                    <span className="text-teal-800">{dropOffPct}%</span>
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-[#A1A1AA]">{pc.dropLabel}</span>
+                    <span className="font-mono-num text-sm text-[#FAFAFA]">{dropOffPct}%</span>
                   </div>
                   <input
                     type="range"
@@ -435,62 +503,53 @@ function PitchPageContent() {
                     step={5}
                     value={dropOffPct}
                     onChange={(e) => setDropOffPct(Number(e.target.value))}
-                    className="mt-2 w-full accent-teal-700 cursor-pointer"
+                    className="precision-range mt-3 w-full"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-800 p-7 text-white lg:col-span-5 sm:p-9">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-teal-200">
-                  {locale === "ka" ? "თქვენი გათვლილი პოტენციალი" : "Your Estimated Opportunity"}
-                </div>
-                <div className="mt-4 space-y-5">
-                  <div>
-                    <div className="text-xs text-teal-100/80">
-                      {locale === "ka"
-                        ? "ყოველთვიურად გაჩერებული ბაზა"
-                        : "Dormant pipeline / month"}
-                    </div>
-                    <div className="mt-1 text-3xl font-extrabold">
-                      {cur}
-                      {monthlyDormantValue.toLocaleString()}
-                    </div>
-                    <div className="text-xs text-teal-200">
-                      ({monthlyDormantPlans}{" "}
-                      {locale === "ka" ? "კლიენტი" : "leads"} • {cur}
-                      {annualDormantValue.toLocaleString()}/
-                      {locale === "ka" ? "წელი" : "year"})
-                    </div>
+            <div className="flex flex-col justify-between border-t border-white/[0.08] bg-[#09090B] p-7 sm:p-9 lg:col-span-5 lg:border-l lg:border-t-0">
+              <div className="space-y-6">
+                <div>
+                  <div className="text-xs text-[#71717A]">
+                    {locale === "ka"
+                      ? "ყოველთვიურად გაჩერებული ბაზა"
+                      : "Dormant pipeline / month"}
                   </div>
+                  <div className="font-mono-num mt-1.5 text-3xl font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                    {cur}
+                    {monthlyDormantValue.toLocaleString()}
+                  </div>
+                  <div className="font-mono-num mt-1 text-xs text-[#71717A]">
+                    {monthlyDormantPlans} {locale === "ka" ? "კლიენტი" : "leads"} — {cur}
+                    {annualDormantValue.toLocaleString()}/{locale === "ka" ? "წელი" : "yr"}
+                  </div>
+                </div>
 
-                  <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/20">
-                    <div className="text-xs font-semibold text-emerald-200">
-                      {locale === "ka"
-                        ? "კონსერვატიული დაბრუნება (20%) / თვეში"
-                        : "Conservative 20% Recovery / Month"}
-                    </div>
-                    <div className="mt-1 text-3xl font-extrabold text-white">
-                      +{cur}
-                      {conservativeRecoveryMonthly.toLocaleString()}
-                    </div>
-                    <div className="mt-1 text-xs font-semibold text-emerald-200">
-                      {locale === "ka"
-                        ? `პლატფორმის მოსალოდნელი ROI: ${roiMultiple}x`
-                        : `Projected platform ROI: ${roiMultiple}x`}
-                    </div>
+                <div className="border-t border-white/[0.08] pt-6">
+                  <div className="text-xs text-[#A1A1AA]">
+                    {locale === "ka"
+                      ? "კონსერვატიული დაბრუნება (20%) / თვეში"
+                      : "Conservative 20% recovery / month"}
+                  </div>
+                  <div className="font-mono-num mt-1.5 text-3xl font-semibold tracking-[-0.02em] text-emerald-400">
+                    +{cur}
+                    {conservativeRecoveryMonthly.toLocaleString()}
+                  </div>
+                  <div className="font-mono-num mt-1 text-xs text-emerald-400/80">
+                    {roiMultiple}x {locale === "ka" ? "მოსალოდნელი ROI" : "projected ROI"}
                   </div>
                 </div>
               </div>
 
               <a
                 href="#pilot-form"
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-teal-900 transition hover:bg-teal-50"
+                className="btn-press mt-8 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-emerald-400"
               >
                 {locale === "ka"
                   ? "გავტესტოთ თქვენს ბაზაზე უფასოდ"
-                  : "Run a Free 14-Day Audit on Your List"}
+                  : "Audit your list free for 14 days"}
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>
@@ -498,128 +557,104 @@ function PitchPageContent() {
         </div>
       </section>
 
-      {/* 4 Guardrail Pillars */}
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <div className="text-center">
-          <h2 className="text-2xl font-extrabold text-slate-900">
-            {locale === "ka"
-              ? "რატომ ენდობიან ბიზნესები RecallFlow-ს (და არა ჩვეულებრივ ჩატბოტს)"
-              : "Built for High-Stakes Trust — Not Another Generic Chatbot"}
-          </h2>
-        </div>
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {pillars.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-              >
-                <div className="inline-flex rounded-xl bg-teal-50 p-2.5 text-teal-700">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Pricing + Pilot Lead Form */}
-      <section id="pilot-form" className="mx-auto max-w-6xl px-5 pb-20 pt-6">
+      {/* Focused Conversion Footer: Pricing + Pilot Form */}
+      <section id="pilot-form" className="mx-auto max-w-6xl px-5 pb-24">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs lg:col-span-5">
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-              {locale === "ka" ? "0 რისკის შეთავაზება" : "Zero-Risk Performance Pilot"}
-            </span>
-            <h3 className="mt-4 text-2xl font-extrabold text-slate-900">
+          <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-7 lg:col-span-5">
+            <div className="text-xs font-medium text-emerald-400">
+              {locale === "ka" ? "0 რისკის პილოტი" : "Zero-risk performance pilot"}
+            </div>
+            <div className="font-mono-num mt-3 text-3xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
               {cur}
-              {subCost} / {locale === "ka" ? "თვე" : "month"}
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
+              {subCost}
+              <span className="text-sm font-normal text-[#71717A]">
+                {" "}
+                / {locale === "ka" ? "თვე" : "month"}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
               {locale === "ka"
-                ? "პირველი 14 დღე უფასო პილოტი — იხდით მხოლოდ მაშინ, როცა რეალურად დაგიბრუნებთ კლიენტებს."
-                : "14-day zero-risk pilot — if we don't put booked high-value clients back on your calendar, you pay $0."}
+                ? "პირველი 14 დღე უფასოა — თუ მინიმუმ 3 დადასტურებულ ჯავშანს არ მოგიტანთ, იხდით 0 ₾-ს."
+                : "First 14 days free — if we deliver fewer than 3 confirmed bookings from your list, you owe $0."}
             </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
+            <ul className="mt-6 space-y-3 border-t border-white/[0.08] pt-6 text-xs text-[#A1A1AA]">
               {(locale === "ka"
                 ? [
                     "უსასრულო CSV/Excel ბაზის ატვირთვა",
-                    "WhatsApp Business API 3-ნაბიჯიანი ავტო-დაბრუნება",
-                    "პირველი 7 დღის Approval Queue (სრული კონტროლი)",
-                    `${meta.badgeKa}-ის უსაფრთხოების გარდრეილები & ესკალაცია`,
-                    "ყოველთვიური ROI რეპორტი და მხარდაჭერა",
+                    "WhatsApp Business API 3-ნაბიჯიანი კამპანია",
+                    "პირველი 7 დღის Approval Queue",
+                    `${meta.badgeKa}-ის დეტერმინისტული გარდრეილები`,
+                    "ყოველთვიური ROI რეპორტი (CSV)",
                   ]
                 : [
                     "Unlimited dormant pipeline imports (CSV / CRM)",
                     "2-way WhatsApp Business & SMS 3-step recovery",
-                    "First-7-days Approval Queue + Instant Human Takeover",
-                    `${meta.badgeEn} domain safety guardrails & escalation`,
+                    "First-7-days Approval Queue + human takeover",
+                    `${meta.badgeEn} deterministic safety guardrails`,
                     "Direct revenue attribution & monthly ROI export",
                   ]
               ).map((feat) => (
-                <li key={feat} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <li key={feat} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
                   <span>{feat}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs lg:col-span-7">
-            <h3 className="text-xl font-extrabold text-slate-900">
+          <div className="rounded-xl border border-white/[0.08] bg-[#111113] p-7 lg:col-span-7">
+            <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#FAFAFA]">
               {locale === "ka"
                 ? `მოითხოვე 14-დღიანი უფასო პილოტი (${meta.badgeKa})`
-                : `Request Your 14-Day Zero-Risk Pilot (${meta.badgeEn})`}
+                : `Request your 14-day pilot (${meta.badgeEn})`}
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#71717A]">
               {locale === "ka"
-                ? "შეავსე 3 ველი — დაგიკავშირდებით 2 საათში და 15 წუთში გავუშვებთ თქვენს ბაზაზე."
-                : "Leave your details below — we'll configure your verified guardrails and launch in 15 minutes."}
+                ? "შეავსე 3 ველი — 2 საათში დაგიკავშირდებით და 15 წუთში გავუშვებთ."
+                : "Leave your details below — we configure your verified guardrails and launch in 15 minutes."}
             </p>
 
             {submitted ? (
-              <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-                <h4 className="mt-2 text-base font-bold text-emerald-900">
-                  {locale === "ka" ? "მოთხოვნა მიღებულია!" : "Pilot Request Received!"}
+              <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
+                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
+                <h4 className="mt-3 text-sm font-semibold text-[#FAFAFA]">
+                  {locale === "ka" ? "მოთხოვნა შენახულია" : "Pilot request received"}
                 </h4>
-                <p className="mt-1 text-xs text-emerald-800">
+                <p className="mt-1 text-xs text-[#A1A1AA]">
                   {locale === "ka"
-                    ? "მონაცემი შენახულია სისტემაში — უახლოეს საათებში დაგიკავშირდებით."
-                    : "Your details have been saved — our onboarding team will reach out shortly."}
+                    ? "მონაცემი დაფიქსირდა სისტემაში — უახლოეს საათებში დაგიკავშირდებით."
+                    : "Your details have been saved — our team will reach out shortly."}
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleLeadSubmit} className="mt-5 space-y-4">
+              <form onSubmit={handleLeadSubmit} className="mt-6 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {locale === "ka" ? "კომპანიის დასახელება *" : "Company / Business Name *"}
+                  <label className="block text-xs font-medium text-[#A1A1AA]">
+                    {locale === "ka" ? "კომპანიის დასახელება *" : "Company name *"}
                   </label>
                   <input
                     required
                     value={clinicName}
                     onChange={(e) => setClinicName(e.target.value)}
                     placeholder={pc.placeholderOrg}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
+                    className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      {locale === "ka" ? "თქვენი სახელი *" : "Your Name *"}
+                    <label className="block text-xs font-medium text-[#A1A1AA]">
+                      {locale === "ka" ? "თქვენი სახელი *" : "Your name *"}
                     </label>
                     <input
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      placeholder={locale === "ka" ? "მაგ. ნინო ბერიძე" : "e.g. Alex Morgan"}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
+                      placeholder={locale === "ka" ? "ნინო ბერიძე" : "Alex Morgan"}
+                      className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-medium text-[#A1A1AA]">
                       {locale === "ka" ? "WhatsApp / ელფოსტა *" : "WhatsApp / Email *"}
                     </label>
                     <input
@@ -627,14 +662,14 @@ function PitchPageContent() {
                       value={phoneOrEmail}
                       onChange={(e) => setPhoneOrEmail(e.target.value)}
                       placeholder={locale === "ka" ? "+995 599 ..." : "name@company.com"}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
+                      className="mt-1.5 w-full rounded-lg border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:border-emerald-500/60 focus:outline-none"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+                  className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-emerald-400 disabled:opacity-50 cursor-pointer"
                 >
                   {submitting
                     ? locale === "ka"
@@ -642,7 +677,7 @@ function PitchPageContent() {
                       : "Submitting..."
                     : locale === "ka"
                     ? "უფასო 14-დღიანი პილოტის დაჯავშნა"
-                    : "Claim 14-Day Zero-Risk Pilot"}
+                    : "Claim 14-day zero-risk pilot"}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
@@ -656,7 +691,7 @@ function PitchPageContent() {
 
 export default function PitchPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#09090B]" />}>
       <PitchPageContent />
     </Suspense>
   );

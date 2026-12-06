@@ -4,15 +4,9 @@ import React from "react";
 import {
   AlertTriangle,
   ArrowRight,
-  CalendarCheck2,
   CheckCircle2,
   ClipboardCheck,
-  Clock,
   Download,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  Wallet,
 } from "lucide-react";
 import { COPY } from "@/lib/i18n";
 import { INDUSTRY_META } from "@/lib/industries";
@@ -57,190 +51,159 @@ export function DashboardView({
 
   const funnelStages = [
     {
-      label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant Pipeline",
+      label: locale === "ka" ? "გაჩერებული ბაზა" : "Dormant pipeline",
       count: plans.length,
       pct: 100,
-      color: "bg-slate-700",
     },
     {
-      label: locale === "ka" ? "კამპანიაში ჩართული" : "Contacted / Queued",
+      label: locale === "ka" ? "კამპანიაში ჩართული" : "Contacted",
       count: contactedCount,
       pct: plans.length > 0 ? Math.round((contactedCount / plans.length) * 100) : 0,
-      color: "bg-teal-600",
     },
     {
-      label: locale === "ka" ? "უპასუხა / დიალოგშია" : "Engaged / Replied",
+      label: locale === "ka" ? "დიალოგშია" : "Replied",
       count: repliedOrBookedCount,
       pct: plans.length > 0 ? Math.round((repliedOrBookedCount / plans.length) * 100) : 0,
-      color: "bg-emerald-500",
     },
     {
       label: locale === "ka" ? meta.bookedLabelKa : meta.bookedLabelEn,
       count: bookedPlans.length,
       pct: plans.length > 0 ? Math.round((bookedPlans.length / plans.length) * 100) : 0,
-      color: "bg-emerald-700",
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Top ROI Highlight Strip */}
-      <div className="rounded-2xl bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-800 p-6 text-white shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-teal-50 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5" />
-              {locale === "ka"
-                ? `${meta.badgeKa} • ბოლო 30 დღის პირდაპირი ROI ატრიბუცია`
-                : `${meta.badgeEn} • Last 30 Days Direct Revenue Attribution`}
-            </div>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+      {/* Editorial Top Summary Bar — Zero Gradients, Hairline Architecture */}
+      <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
+            <span className="font-mono-num text-emerald-400">
               {cur}
-              {recoveredRevenue.toLocaleString()}{" "}
-              <span className="text-base font-normal text-teal-100">
-                {locale === "ka" ? "დაბრუნებულია „გაჩერებული“ ბაზიდან" : "recovered from dormant pipeline"}
-              </span>
-            </h2>
-            <p className="mt-1 text-sm text-teal-100/90">
-              {locale === "ka"
-                ? `${clinic.name} — პასუხის მაჩვენებელი ${replyRate}% • პლატფორმის ROI: ${roiMultiple}x`
-                : `${clinic.name} — ${replyRate}% reply rate • Estimated platform ROI: ${roiMultiple}x`}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <a
-              href={`/api/export/roi-report?industry=${industry}&locale=${locale}`}
-              download
-              className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25"
-            >
-              <Download className="h-4 w-4" />
-              {t.actions.exportRoi}
-            </a>
-            <button
-              onClick={() => onNavigate("approval")}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-50 cursor-pointer"
-            >
-              <ClipboardCheck className="h-4 w-4" />
-              {locale === "ka"
-                ? `დადასტურების რიგი (${approvalQueue.length})`
-                : `Review Queue (${approvalQueue.length})`}
-            </button>
-            <button
-              onClick={() => onNavigate("inbox")}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 cursor-pointer"
-            >
-              {locale === "ka" ? "AI სიმულატორი" : "Live Simulator"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+              {recoveredRevenue.toLocaleString()}
+            </span>{" "}
+            <span className="font-normal text-[#A1A1AA]">
+              {locale === "ka" ? "დაბრუნებულია ბოლო 30 დღეში" : "recovered in the last 30 days"}
+            </span>
+          </h2>
+          <p className="mt-1.5 text-sm text-[#71717A]">
+            {locale === "ka"
+              ? `პასუხის მაჩვენებელი ${replyRate}% — პლატფორმის ROI ${roiMultiple}x`
+              : `${replyRate}% reply rate — ${roiMultiple}x attributed platform ROI`}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/export/roi-report?industry=${industry}&locale=${locale}`}
+            download
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B]"
+          >
+            <Download className="h-3.5 w-3.5 text-[#A1A1AA]" />
+            {t.actions.exportRoi}
+          </a>
+          <button
+            onClick={() => onNavigate("approval")}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#FAFAFA] hover:border-white/[0.2] hover:bg-[#18181B] cursor-pointer"
+          >
+            <ClipboardCheck className="h-3.5 w-3.5 text-amber-400" />
+            {locale === "ka"
+              ? `დადასტურების რიგი (${approvalQueue.length})`
+              : `Approval queue (${approvalQueue.length})`}
+          </button>
+          <button
+            onClick={() => onNavigate("inbox")}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-[#09090B] hover:bg-emerald-400 cursor-pointer"
+          >
+            {locale === "ka" ? "AI სიმულატორი" : "Open live simulator"}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              {t.kpi.pipeline}
-            </span>
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-600">
-              <Wallet className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900">
+      {/* Unified 4-Column Architectural Hairline Metric Grid */}
+      <div className="grid grid-cols-1 divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.08] bg-[#111113] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="p-5">
+          <div className="text-xs font-medium text-[#A1A1AA]">{t.kpi.pipeline}</div>
+          <div className="font-mono-num mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#FAFAFA]">
             {cur}
             {totalPipeline.toLocaleString()}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-[#71717A]">
             {plans.length} {locale === "ka" ? meta.planLabelKa : meta.planLabelEn}
-          </p>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-              {t.kpi.recovered}
-            </span>
-            <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-2xl font-bold text-emerald-900">
+        <div className="p-5 sm:border-l sm:border-white/[0.08] lg:border-l-0">
+          <div className="text-xs font-medium text-[#A1A1AA]">{t.kpi.recovered}</div>
+          <div className="font-mono-num mt-2 text-2xl font-semibold tracking-[-0.02em] text-emerald-400">
             {cur}
             {recoveredRevenue.toLocaleString()}
           </div>
-          <p className="mt-1 text-xs text-emerald-700/90">
+          <div className="mt-1 text-xs text-[#71717A]">
             {recoveryPct}% {t.kpi.recoveredSub}
-          </p>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              {locale === "ka" ? meta.bookedLabelKa : meta.bookedLabelEn}
-            </span>
-            <div className="rounded-lg bg-teal-50 p-2 text-teal-700">
-              <CalendarCheck2 className="h-4 w-4" />
-            </div>
+        <div className="p-5 sm:border-t sm:border-white/[0.08] lg:border-t-0">
+          <div className="text-xs font-medium text-[#A1A1AA]">
+            {locale === "ka" ? meta.bookedLabelKa : meta.bookedLabelEn}
           </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900">{bookedPlans.length}</div>
-          <p className="mt-1 text-xs text-slate-500">
+          <div className="font-mono-num mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+            {bookedPlans.length}
+          </div>
+          <div className="mt-1 text-xs text-[#71717A]">
             {locale === "ka" ? meta.bookedSubKa : meta.bookedSubEn}
-          </p>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-rose-700">
-              {locale === "ka" ? meta.escalationLabelKa : meta.escalationLabelEn}
-            </span>
-            <div className="rounded-lg bg-rose-100 p-2 text-rose-700">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
+        <div className="p-5 sm:border-l sm:border-t sm:border-white/[0.08] lg:border-l-0 lg:border-t-0">
+          <div className="text-xs font-medium text-[#A1A1AA]">
+            {locale === "ka" ? meta.escalationLabelKa : meta.escalationLabelEn}
           </div>
-          <div className="mt-3 text-2xl font-bold text-rose-900">{escalatedPlans.length}</div>
-          <p className="mt-1 text-xs text-rose-700/90">
+          <div
+            className={`font-mono-num mt-2 text-2xl font-semibold tracking-[-0.02em] ${
+              escalatedPlans.length > 0 ? "text-rose-400" : "text-[#FAFAFA]"
+            }`}
+          >
+            {escalatedPlans.length}
+          </div>
+          <div className="mt-1 text-xs text-[#71717A]">
             {locale === "ka" ? meta.escalationSubKa : meta.escalationSubEn}
-          </p>
+          </div>
         </div>
       </div>
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {/* Funnel */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  {locale === "ka" ? "დაბრუნების ფანელი" : "Recovery Conversion Funnel"}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {locale === "ka"
-                    ? "გაჩერებული სიიდან რეალურად დაჯავშნილ შეხვედრამდე"
-                    : "From dormant inquiry to confirmed booking"}
-                </p>
-              </div>
-              <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
-                {locale === "ka" ? `პასუხი: ${replyRate}%` : `Reply Rate: ${replyRate}%`}
+      {/* Main Asymmetric 8/4 Split */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-8">
+          {/* Recovery Funnel */}
+          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">
+                {locale === "ka" ? "დაბრუნების ფანელი" : "Recovery conversion funnel"}
+              </h3>
+              <span className="font-mono-num text-xs text-emerald-400">
+                {replyRate}% {locale === "ka" ? "პასუხი" : "reply rate"}
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {funnelStages.map((stage) => (
-                <div
-                  key={stage.label}
-                  className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5"
-                >
-                  <div className="text-xs font-medium text-slate-500">{stage.label}</div>
+            <div className="grid grid-cols-2 divide-y divide-white/[0.06] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              {funnelStages.map((stage, idx) => (
+                <div key={stage.label} className="p-4">
+                  <div className="text-xs text-[#A1A1AA]">{stage.label}</div>
                   <div className="mt-2 flex items-baseline justify-between">
-                    <span className="text-2xl font-extrabold text-slate-900">{stage.count}</span>
-                    <span className="text-xs font-bold text-teal-700">{stage.pct}%</span>
+                    <span className="font-mono-num text-xl font-semibold text-[#FAFAFA]">
+                      {stage.count}
+                    </span>
+                    <span className="font-mono-num text-xs text-[#71717A]">{stage.pct}%</span>
                   </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <div
-                      className={`h-full rounded-full ${stage.color}`}
-                      style={{ width: `${Math.max(stage.pct, 6)}%` }}
+                      className={`h-full rounded-full ${
+                        idx === 3 ? "bg-emerald-500" : "bg-white/60"
+                      }`}
+                      style={{ width: `${Math.max(stage.pct, 4)}%` }}
                     />
                   </div>
                 </div>
@@ -249,29 +212,22 @@ export function DashboardView({
           </div>
 
           {/* Category Breakdown */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  {locale === "ka"
-                    ? "შემოსავლის აღდგენა კატეგორიების მიხედვით"
-                    : "Revenue Recovery by Category"}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {locale === "ka"
-                    ? "დაბრუნებული თანხა vs დარჩენილი პოტენციალი"
-                    : "Booked value vs remaining dormant pipeline"}
-                </p>
-              </div>
+          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">
+                {locale === "ka"
+                  ? "შემოსავლის აღდგენა კატეგორიების მიხედვით"
+                  : "Revenue recovery by category"}
+              </h3>
               <button
                 onClick={() => onNavigate("pipeline")}
-                className="text-xs font-semibold text-teal-700 hover:text-teal-900 cursor-pointer"
+                className="text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#FAFAFA] cursor-pointer"
               >
-                {locale === "ka" ? "ყველა ჩანაწერი →" : "View all →"}
+                {locale === "ka" ? "ყველა ჩანაწერი" : "View pipeline"}
               </button>
             </div>
 
-            <div className="mt-5 space-y-4">
+            <div className="divide-y divide-white/[0.06]">
               {meta.categories.map((cat) => {
                 const catPlans = plans.filter((p) => p.category === cat.key);
                 const catTotal = catPlans.reduce((s, p) => s + p.planValue, 0);
@@ -281,27 +237,28 @@ export function DashboardView({
                 const pct = catTotal > 0 ? Math.round((catRecovered / catTotal) * 100) : 0;
 
                 return (
-                  <div key={cat.key}>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-slate-700">
+                  <div key={cat.key} className="px-5 py-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-[#FAFAFA]">
                         {locale === "ka" ? cat.labelKa : cat.labelEn}{" "}
-                        <span className="text-xs text-slate-400">({catPlans.length})</span>
+                        <span className="font-mono-num text-[#71717A]">({catPlans.length})</span>
                       </span>
-                      <span className="font-semibold text-slate-900">
-                        <span className="text-emerald-700">
+                      <span className="font-mono-num">
+                        <span className="text-emerald-400">
                           {cur}
                           {catRecovered.toLocaleString()}
-                        </span>{" "}
-                        <span className="text-xs font-normal text-slate-400">
+                        </span>
+                        <span className="text-[#71717A]">
+                          {" "}
                           / {cur}
                           {catTotal.toLocaleString()}
                         </span>
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all duration-500"
-                        style={{ width: `${Math.max(pct, catTotal > 0 ? 4 : 0)}%` }}
+                        className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                        style={{ width: `${catTotal > 0 ? Math.max(pct, catRecovered > 0 ? 4 : 0) : 0}%` }}
                       />
                     </div>
                   </div>
@@ -311,95 +268,90 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Right Column: Action Needed + Audit Log */}
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <h3 className="text-base font-bold text-slate-900">
-              {locale === "ka" ? "ყურადღებას ითხოვს" : "Action Needed Now"}
-            </h3>
-            <p className="text-xs text-slate-500">
-              {locale === "ka"
-                ? "უსაფრთხოების გარდრეილები და დასადასტურებელი მესიჯები"
-                : "Safety guardrails & drafts waiting for sign-off"}
-            </p>
+        {/* Right Column: Action Queue + Audit Log */}
+        <div className="space-y-6 lg:col-span-4">
+          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+            <div className="border-b border-white/[0.08] px-5 py-4">
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">
+                {locale === "ka" ? "ყურადღებას ითხოვს" : "Action required"}
+              </h3>
+            </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="divide-y divide-white/[0.06]">
               {escalatedPlans.map((p) => (
-                <div
+                <button
                   key={p.id}
                   onClick={() => onNavigate("inbox", p.id)}
-                  className="cursor-pointer rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 transition hover:border-rose-300"
+                  className="btn-press block w-full px-5 py-4 text-left hover:bg-[#18181B] cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-400">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       {locale === "ka" ? meta.escalationLabelKa : meta.escalationLabelEn}
                     </span>
-                    <span className="text-xs font-semibold text-rose-900">
+                    <span className="font-mono-num text-xs text-[#A1A1AA]">
                       {cur}
                       {p.planValue.toLocaleString()}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{p.patientName}</p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                  <div className="mt-1.5 text-sm font-medium text-[#FAFAFA]">{p.patientName}</div>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-[#71717A]">
                     {p.escalationSummary}
                   </p>
-                </div>
+                </button>
               ))}
 
               {approvalQueue.slice(0, 2).map((p) => (
-                <div
+                <button
                   key={p.id}
                   onClick={() => onNavigate("approval")}
-                  className="cursor-pointer rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 transition hover:border-amber-300"
+                  className="btn-press block w-full px-5 py-4 text-left hover:bg-[#18181B] cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
                       <ClipboardCheck className="h-3.5 w-3.5" />
-                      {locale === "ka" ? "დასადასტურებელია" : "Ready for Approval"}
+                      {locale === "ka" ? "დასადასტურებელია" : "Awaiting approval"}
                     </span>
-                    <span className="text-xs font-semibold text-slate-700">
+                    <span className="font-mono-num text-xs text-[#A1A1AA]">
                       {cur}
                       {p.planValue.toLocaleString()}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{p.patientName}</p>
-                  <p className="mt-0.5 text-xs text-slate-600">{p.procedure}</p>
-                </div>
+                  <div className="mt-1.5 text-sm font-medium text-[#FAFAFA]">{p.patientName}</div>
+                  <p className="mt-0.5 text-xs text-[#71717A]">{p.procedure}</p>
+                </button>
               ))}
 
               {escalatedPlans.length === 0 && approvalQueue.length === 0 && (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 p-6 text-center">
-                  <CheckCircle2 className="h-8 w-8 text-emerald-500" />
-                  <p className="mt-2 text-sm font-semibold text-slate-700">
-                    {locale === "ka" ? "ყველა ამოცანა დამუშავებულია" : "All caught up!"}
+                <div className="flex flex-col items-center justify-center p-8 text-center">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                  <p className="mt-2 text-xs font-medium text-[#A1A1AA]">
+                    {locale === "ka" ? "ყველა ამოცანა დამუშავებულია" : "Queue is clear"}
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">
-                {locale === "ka" ? "აუდიტის და მოქმედებების ლოგი" : "Live Compliance Audit Trail"}
+          {/* Audit Log */}
+          <div className="rounded-xl border border-white/[0.08] bg-[#111113]">
+            <div className="border-b border-white/[0.08] px-5 py-4">
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">
+                {locale === "ka" ? "აუდიტის ლოგი" : "Compliance audit log"}
               </h3>
-              <Clock className="h-4 w-4 text-slate-400" />
             </div>
-            <div className="mt-4 space-y-3">
+            <div className="divide-y divide-white/[0.06]">
               {auditLogs.slice(0, 5).map((entry) => (
-                <div key={entry.id} className="border-l-2 border-slate-200 pl-3">
+                <div key={entry.id} className="px-5 py-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-800">{entry.title}</span>
-                    <span className="shrink-0 text-[10px] font-medium text-slate-400">
+                    <span className="text-xs font-medium text-[#FAFAFA]">{entry.title}</span>
+                    <span className="font-mono-num shrink-0 text-[11px] text-[#71717A]">
                       {entry.timestamp}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-                    {entry.detail}
-                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#71717A]">{entry.detail}</p>
                   {entry.amountImpact && (
-                    <span className="mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                    <span className="font-mono-num mt-1.5 inline-block text-[11px] font-medium text-emerald-400">
                       +{cur}
                       {entry.amountImpact.toLocaleString()}
                     </span>
