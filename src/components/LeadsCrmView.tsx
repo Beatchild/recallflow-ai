@@ -35,6 +35,7 @@ import {
   deleteLeadClient,
   fetchLeadsClient,
   updateLeadStageClient,
+  upsertSeedProspectsClient,
 } from "@/lib/leads-client";
 import type { Industry, LeadStage, Locale, PilotLead } from "@/lib/types";
 
@@ -168,13 +169,9 @@ export function LeadsCrmView({ industry, locale, onLeadsCountChange }: LeadsCrmV
     setSeedingPack(pack);
     try {
       const source = pack === "tbilisi" ? REAL_TBILISI_PROSPECTS : REAL_GLOBAL_PROSPECTS;
-      const existingNames = new Set(leads.map((l) => l.clinicName.toLowerCase()));
-      for (const item of source) {
-        if (!existingNames.has(item.clinicName.toLowerCase())) {
-          await createLeadClient(item);
-        }
-      }
-      await loadLeads();
+      const updated = await upsertSeedProspectsClient(source);
+      setLeads(updated);
+      onLeadsCountChange?.(updated.length);
     } finally {
       setSeedingPack(null);
     }

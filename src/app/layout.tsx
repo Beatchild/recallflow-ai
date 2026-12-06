@@ -2,9 +2,33 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://beatchild.github.io/recallflow-ai/"),
   title: "RecallFlow AI — Automated Pipeline Recovery",
   description:
-    "Turn unscheduled clinical, automotive, and real estate pipelines into booked revenue with deterministic safety guardrails.",
+    "Turn unscheduled clinical, automotive, and real estate pipelines into booked revenue with deterministic safety guardrails and a 14-day zero-risk pilot.",
+  openGraph: {
+    title: "RecallFlow AI — Turn Dormant Pipelines Into Booked Revenue",
+    description:
+      "Deterministic safety guardrails, 7-day Approval Queue, and 14-day zero-risk WhatsApp recovery pilot for Medical Clinics, Auto/EV Service, and Real Estate.",
+    url: "https://beatchild.github.io/recallflow-ai/",
+    siteName: "RecallFlow AI",
+    images: [
+      {
+        url: "https://beatchild.github.io/recallflow-ai/og-card.jpg",
+        width: 1200,
+        height: 675,
+        alt: "RecallFlow AI — Dormant Pipeline Recovery",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "RecallFlow AI — Automated Pipeline Recovery",
+    description:
+      "Deterministic guardrails · 7-day Approval Queue · 14-day zero-risk WhatsApp recovery pilot.",
+    images: ["https://beatchild.github.io/recallflow-ai/og-card.jpg"],
+  },
 };
 
 export default function RootLayout({

@@ -187,6 +187,46 @@ export async function updateLeadStageClient(id: string, stage: LeadStage): Promi
   }
 }
 
+export async function upsertSeedProspectsClient(
+  prospects: CreateLeadInput[]
+): Promise<PilotLead[]> {
+  const existing = getLocalLeads();
+  const byName = new Map<string, PilotLead>();
+  for (const lead of existing) {
+    byName.set(lead.clinicName.toLowerCase(), lead);
+  }
+
+  let changed = false;
+  const newlyCreated: PilotLead[] = [];
+
+  for (const item of prospects) {
+    const key = item.clinicName.toLowerCase();
+    const match = byName.get(key);
+    if (match) {
+      if (match.phoneOrEmail !== item.phoneOrEmail && item.phoneOrEmail.includes("+")) {
+        match.phoneOrEmail = item.phoneOrEmail;
+        changed = true;
+      }
+    } else {
+      const created = await createLeadClient(item);
+      newlyCreated.push(created);
+      changed = true;
+    }
+  }
+
+  if (changed && newlyCreated.length === 0) {
+    saveLocalLeads([...existing]);
+  } else if (changed) {
+    // Ensure updated phone numbers on existing entries persist alongside newly created ones
+    const fresh = getLocalLeads().map((l) => {
+      const updated = byName.get(l.clinicName.toLowerCase());
+      return updated ? { ...l, phoneOrEmail: updated.phoneOrEmail } : l;
+    });
+    saveLocalLeads(fresh);
+  }
+  return getLocalLeads();
+}
+
 export async function deleteLeadClient(id: string): Promise<void> {
   const filtered = getLocalLeads().filter((l) => l.id !== id);
   saveLocalLeads(filtered);
